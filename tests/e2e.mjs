@@ -7,7 +7,10 @@ import { mkdirSync } from 'node:fs';
 
 const PORT = 4173, URL = `http://localhost:${PORT}`;
 const shots = 'tests/screenshots'; mkdirSync(shots, { recursive: true });
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
+const stopServer = () => { try { process.kill(-server.pid); } catch { server.kill(); } };
+// Wait until the preview server answers (it can take a few seconds on a busy machine).
+for (let i = 0; i < 60; i++) { try { const r = await fetch(`http://localhost:${PORT}/`); if (r.ok) break; } catch {} await new Promise((r) => setTimeout(r, 250)); }
 const results = [];
 const ok = (name, pass, info = '') => { results.push({ name, pass, info }); console.log(`${pass ? '✓' : '✗'} ${name}${info ? ' — ' + info : ''}`); };
 await new Promise((r) => setTimeout(r, 1500));
@@ -132,7 +135,7 @@ try {
     await c.close();
   }
 } catch (e) { ok('e2e run', false, String(e?.stack ?? e)); }
-await browser.close(); server.kill();
+await browser.close(); stopServer();
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} browser checks passed`);
 process.exit(failed.length ? 1 : 0);

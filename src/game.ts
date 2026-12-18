@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Frame, lonToTileX, latToTileY, type LatLon } from './geo/proj';
 import { TileProvider, TILE_Z } from './geo/provider';
+import { VectorProvider } from './geo/vectorProvider';
 import { Terrain, type HeightSource } from './geo/elevation';
 import { World } from './world/world';
 import { findSpawn, type SpawnPose } from './world/spawn';
@@ -58,13 +59,18 @@ export class Session {
   constructor(public stage: Stage, public o: SessionOpts) {
     this.origin = { lat: o.lat, lon: o.lon };
     this.frame = new Frame(o.testTrack ? TRACK_ORIGIN : this.origin);
-    this.provider = o.testTrack ? new TrackProvider() : new TileProvider();
+    // Real places come from CDN vector tiles. The Overpass path remains for a self-hosted
+    // tile cache (VITE_TILE_API) and for comparison (?source=overpass).
+    const legacy = !!(import.meta as any).env?.VITE_TILE_API || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('source') === 'overpass');
+    this.provider = o.testTrack ? new TrackProvider() : legacy ? new TileProvider() : new VectorProvider();
     this.terrain = o.testTrack ? new TrackTerrain() : new Terrain();
     this.world = new World(this.frame, this.provider, this.terrain, o.country, o.quality);
     this.units = this.world.region.units;
     this.rig = new CameraRig(stage.camera);
     stage.scene.add(this.world.root);
-    stage.sea.visible = !o.testTrack;
+    // Vector tiles say where the sea is, so it is drawn tile by tile; the endless sea plane
+    // (which would flood land at or below sea level) is only a stand-in for the Overpass path.
+    stage.sea.visible = !o.testTrack && legacy;
   }
 
   pinLocal() { return this.frame.toLocal(this.o.lat, this.o.lon); }
@@ -79,9 +85,8 @@ export class Session {
     // decides the driving side and regional style; that lookup is time-boxed.
     this.world.update(px, pz, 0, 0);
     if (!this.o.country && !this.o.testTrack) {
-      const sources = [this.provider.country(this.o.lat, this.o.lon, signal)];
-      if (this.o.countryHint) sources.push(this.o.countryHint);
-      const cc = await firstNonEmpty(sources, 9000);
+      // The place lookup that named the pin usually knows the country already; otherwise ask once more.
+      const cc = (this.o.countryHint ? await firstNonEmpty([this.o.countryHint], 6000) : '') || (await firstNonEmpty([this.provider.country(this.o.lat, this.o.lon, signal)], 6000));
       if (cc) { this.world.region = regionFor(cc); this.units = this.world.region.units; this.o.country = cc; }
     }
     if (signal?.aborted) return null;

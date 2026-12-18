@@ -19,6 +19,7 @@ import * as api from './net/api';
 import { regionFor } from './geo/region';
 import { TRACK_NAME, TRACK_ORIGIN } from './dev/testTrack';
 import { stats as fetchStats, mirrorHealth } from './geo/provider';
+import { vectorStats } from './geo/vectorProvider';
 import type { Quality } from './world/builder';
 
 type Mode = 'landing' | 'explore' | 'drive' | 'garage';
@@ -44,7 +45,7 @@ let pending: { lat: number; lon: number; name: string; detail: string; cc: strin
 let driving = false, paused = false, tookControl = false, upgradeShown = false, warned30 = false;
 let hud: ReturnType<typeof buildHud> | null = null;
 let fps = { frames: 0, t: 0, value: 0 };
-(window as any).__cs = { mirrors: mirrorHealth, get session() { return session; }, get fps() { return fps.value; }, get mode() { return mode; }, allowance, fetchStats, get paused() { return paused; } };
+(window as any).__cs = { mirrors: mirrorHealth, vector: vectorStats, get session() { return session; }, get fps() { return fps.value; }, get mode() { return mode; }, allowance, fetchStats, get paused() { return paused; } };
 
 function quality(): Quality {
   const p = settings.preset === 'auto' ? (matchMedia('(pointer: coarse)').matches ? 'medium' : 'high') : settings.preset;
@@ -188,7 +189,7 @@ function showExplore(devTrack = false, place?: { name: string; detail: string; l
     h('button', { class: 'chip', onclick: () => selectDevTrack(), title: 'Synthetic data for testing; not a real place' }, '⚙ Dev test track'));
   const styleSel = h('select', { 'aria-label': 'Map theme', onchange: (e: Event) => { const v = (e.target as HTMLSelectElement).value; if (!worldMap.setStyle(v)) (e.target as HTMLSelectElement).value = 'midnight'; } }, ...Object.entries(MAP_STYLES).map(([k, s]) => h('option', { value: k }, s.label + (s.url ? '' : ' (unavailable)'))));
   app.append(nav('Explore'), h('div', { class: 'explore-top' }, sb.el, chips), h('div', { class: 'map-tools' }, styleSel),
-    h('div', { class: 'attrib' }, 'Map data © ', h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, 'OpenStreetMap contributors'), ' · ', h('a', { href: 'https://openfreemap.org', target: '_blank', rel: 'noopener' }, 'OpenFreeMap'), ' · Terrain: Mapzen/AWS Terrain Tiles'));
+    h('div', { class: 'attrib' }, 'Map data © ', h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, 'OpenStreetMap contributors'), ' · ', h('a', { href: 'https://openmaptiles.org/', target: '_blank', rel: 'noopener' }, '© OpenMapTiles'), ' · ', h('a', { href: 'https://openfreemap.org', target: '_blank', rel: 'noopener' }, 'OpenFreeMap'), ' · Terrain: Mapzen/AWS Terrain Tiles'));
   if (worldMap.failed) app.append(h('div', { class: 'notice glass', style: { position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', padding: '14px' } }, worldMap.failed));
   if (devTrack) selectDevTrack();
   else if (place) { worldMap.flyTo(place.lat, place.lon, 16); worldMap.drop(place.lat, place.lon, { name: place.name, detail: place.detail, countryCode: place.cc }); if (autoSpawn) autoSpawnWhenReady = true; }
@@ -424,7 +425,7 @@ function buildHud(s: Session) {
     h('div', { class: 'bl' }, mm),
     h('div', { class: 'br glass' }, h('div', { class: 'speed' }, speed, unit), h('div', { class: 'rpm', 'aria-hidden': 'true' }, rpm), h('div', { class: 'gearrow' }, lights, h('span', {}, 'Gear'), gear)),
     edge, touch, hint,
-    h('div', { class: 'attrib' }, '© ', h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, 'OpenStreetMap contributors'), s.o.testTrack ? ' · Synthetic test track' : ' · Reconstructed scenery'));
+    h('div', { class: 'attrib' }, '© ', h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, 'OpenStreetMap contributors'), ...(s.o.testTrack ? [' · Synthetic test track'] : [' · ', h('a', { href: 'https://openmaptiles.org/', target: '_blank', rel: 'noopener' }, '© OpenMapTiles'), ' · ', h('a', { href: 'https://openfreemap.org', target: '_blank', rel: 'noopener' }, 'OpenFreeMap'), ' · Reconstructed scenery'])));
   let mmT = 0, hudT = 0;
   return {
     el,

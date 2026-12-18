@@ -107,7 +107,8 @@ export function buildChunk(core: ChunkCore, tile: TileData, frame: Frame, height
     g.computeVertexNormals();
     const uv = g.attributes.uv as THREE.BufferAttribute;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (b.maxx - b.minx) / 8, uv.getY(i) * (b.maxz - b.minz) / 8);
-    add(g, sharedMats.ground);
+    // Dense city blocks sit on paving, not lawn.
+    add(g, (tile.cover ?? 0) > 0.16 ? sharedMats.urban : sharedMats.ground);
   }
 
   // Land cover and water areas, clipped to this tile.
@@ -122,14 +123,15 @@ export function buildChunk(core: ChunkCore, tile: TileData, frame: Frame, height
     let tris: number[][];
     try { tris = THREE.ShapeUtils.triangulateShape(contour, holes.filter((h) => h.length >= 3)); } catch { continue; }
     const all = [...contour, ...holes.flat()];
-    const flatY = a.kind === 'water' ? Math.min(...pts.map(([x, z]) => heights.at(x, z))) - 0.05 : 0;
+    // The sea lies at sea level; lakes and rivers at the lowest ground along their edge.
+    const flatY = a.kind !== 'water' ? 0 : a.sea ? -0.05 : pts.reduce((m, [x, z]) => Math.min(m, heights.at(x, z)), Infinity) - 0.05;
     const buf = (areaBufs[a.kind] ??= new GeoBuf());
     for (const t of tris) {
       const v = t.map((i) => { const p = all[i]; const [lx, lz] = L(p.x, p.y); return [lx, a.kind === 'water' ? flatY : heights.at(p.x, p.y) - 0.1, lz]; });
       buf.tri([v[0], v[2], v[1]], [[v[0][0] / 6, v[0][2] / 6], [v[2][0] / 6, v[2][2] / 6], [v[1][0] / 6, v[1][2] / 6]], true);
     }
   }
-  const areaMat: Record<string, THREE.Material> = { park: sharedMats.grass, grass: sharedMats.grass, wood: sharedMats.wood, water: sharedMats.water, sand: sharedMats.sand, parking: sharedMats.asphaltPlain, farmland: sharedMats.farm, pedestrian: sharedMats.paving };
+  const areaMat: Record<string, THREE.Material> = { park: sharedMats.grass, grass: sharedMats.grass, wood: sharedMats.wood, water: sharedMats.water, sand: sharedMats.sand, parking: sharedMats.asphaltPlain, farmland: sharedMats.farm, pedestrian: sharedMats.paving, paved: sharedMats.paved };
   for (const [k, b] of Object.entries(areaBufs)) if (!b.empty) add(b.geometry(), areaMat[k]);
 
   // Rivers and streams as ribbons.
@@ -296,7 +298,8 @@ export function buildChunk(core: ChunkCore, tile: TileData, frame: Frame, height
     const top = base + b.height, bottom = base + Math.max(0, b.minHeight);
     const tall = b.height > 55;
     const target = b.landmark ? landmarks : tall && (style === 'gulf' || style === 'us' || style === 'japan' || style === 'generic' || style === 'latam' || style === 'oceania') && rr() > 0.25 ? glass : walls;
-    const col = new THREE.Color(b.landmark ? '#e8e1d3' : pal[Math.floor(rr() * pal.length)]).multiplyScalar(0.92 + rr() * 0.12);
+    const mapped = b.colour && /^#[0-9a-f]{6}$/i.test(b.colour) ? b.colour : null;
+    const col = new THREE.Color(mapped ?? (b.landmark ? '#e8e1d3' : pal[Math.floor(rr() * pal.length)])).multiplyScalar(0.92 + rr() * 0.12);
     const variant = Math.floor(rr() * 4);
     let per = 0;
     for (let i = 0; i < ring.length; i++) {
@@ -462,7 +465,7 @@ export class SharedMaterials {
   private roadMats = new Map<string, THREE.Material>();
   private facades = new Map<string, THREE.MeshStandardMaterial>();
   wet = 0;
-  ground: THREE.MeshStandardMaterial; grass: THREE.MeshStandardMaterial; wood: THREE.MeshStandardMaterial; water: THREE.MeshStandardMaterial; sand: THREE.MeshStandardMaterial; farm: THREE.MeshStandardMaterial;
+  ground: THREE.MeshStandardMaterial; urban: THREE.MeshStandardMaterial; paved: THREE.MeshStandardMaterial; grass: THREE.MeshStandardMaterial; wood: THREE.MeshStandardMaterial; water: THREE.MeshStandardMaterial; sand: THREE.MeshStandardMaterial; farm: THREE.MeshStandardMaterial;
   asphaltPlain: THREE.MeshStandardMaterial; junction: THREE.MeshStandardMaterial; paving: THREE.MeshStandardMaterial; track: THREE.MeshStandardMaterial;
   sidewalk: THREE.MeshStandardMaterial; kerb: THREE.MeshStandardMaterial; concrete: THREE.MeshStandardMaterial; rail: THREE.MeshStandardMaterial; tunnel: THREE.MeshStandardMaterial;
   roof: THREE.MeshStandardMaterial; paint: THREE.MeshStandardMaterial; trunk: THREE.MeshStandardMaterial; metal: THREE.MeshStandardMaterial; lampHead: THREE.MeshStandardMaterial; signalHead: THREE.MeshStandardMaterial; wood2: THREE.MeshStandardMaterial; parked: THREE.MeshStandardMaterial;
@@ -482,6 +485,8 @@ export class SharedMaterials {
   constructor(private aniso: number) {
     const t = (k: Parameters<typeof plainTexture>[0], rep = 1) => { const x = plainTexture(k, aniso); x.repeat.set(rep, rep); return x; };
     this.ground = mat({ color: '#ffffff', map: t('grass'), roughness: 1 });
+    this.urban = mat({ color: '#9f9d97', map: t('concrete'), roughness: 0.95 });
+    this.paved = mat({ color: '#a9a7a0', map: t('concrete'), roughness: 0.95 }, 1);
     this.grass = mat({ color: '#9fb58c', map: t('grass'), roughness: 1 }, 1);
     this.wood = mat({ color: '#6f8f5c', map: t('grass'), roughness: 1 }, 1);
     this.farm = mat({ color: '#b9b07a', map: t('grass'), roughness: 1 }, 1);

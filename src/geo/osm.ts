@@ -8,13 +8,16 @@ export interface Road {
   oneway: -1 | 0 | 1; lanes: number; width: number; layer: number;
   bridge: boolean; tunnel: boolean; drivable: boolean; routable: boolean;
   roundabout: boolean; maxspeed: number; sidewalk: boolean; surface: string;
+  /** Roundabout recognised from its shape (vector tiles carry no junction tag); its direction follows the driving side. */
+  inferredRing?: boolean;
 }
 export interface Building {
   id: number; ring: LL[]; height: number; minHeight: number; levels: number;
   roof: string; kind: string; name: string; landmark: boolean; heightSource: 'tag' | 'levels' | 'default';
+  colour?: string;
 }
-export interface Area { id: number; kind: AreaKind; ring: LL[]; holes: LL[][] }
-export type AreaKind = 'park' | 'grass' | 'wood' | 'water' | 'sand' | 'parking' | 'farmland' | 'pedestrian';
+export interface Area { id: number; kind: AreaKind; ring: LL[]; holes: LL[][]; sea?: boolean }
+export type AreaKind = 'park' | 'grass' | 'wood' | 'water' | 'sand' | 'parking' | 'farmland' | 'pedestrian' | 'paved';
 export interface Line { id: number; kind: 'river' | 'stream' | 'canal'; nodes: LL[]; width: number }
 export interface Point { id: number; kind: string; lat: number; lon: number; name?: string; dir?: number }
 
@@ -23,6 +26,10 @@ export interface TileData {
   nodes: Record<number, LL>;
   roads: Road[]; buildings: Building[]; areas: Area[]; lines: Line[]; points: Point[];
   country?: string;
+  /** Nothing is mapped here at all (open desert, ice). */
+  empty?: boolean;
+  /** Share of this tile under building footprints (0..1), when the source knows it. */
+  cover?: number;
 }
 
 const DRIVABLE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'road', 'track']);
@@ -69,7 +76,7 @@ export function classifyRoad(id: number, nodes: number[], t: Record<string, stri
     bridge: !!t.bridge && t.bridge !== 'no', tunnel: !!t.tunnel && t.tunnel !== 'no' && t.tunnel !== 'building_passage',
     drivable, routable: drivable && !/^(driveway|parking_aisle|drive-through|emergency_access)$/.test(service) && hw !== 'track',
     roundabout, maxspeed: speed(t.maxspeed), surface: t.surface ?? '',
-    sidewalk: /both|left|right|yes|separate/.test(t.sidewalk ?? '') || /^(primary|secondary|tertiary|residential|living_street)$/.test(hw),
+    sidewalk: t.sidewalk === 'no' || t.sidewalk === 'none' ? false : /both|left|right|yes|separate/.test(t.sidewalk ?? '') || /^(primary|secondary|tertiary|residential|living_street)$/.test(hw),
   };
 }
 

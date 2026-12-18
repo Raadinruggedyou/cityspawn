@@ -84,6 +84,8 @@ export function buildCore(tile: TileData, tx: number, ty: number, z: number, fra
   const P = (id: number) => { const n = tile.nodes[id]; return n ? frame.toLocal(n[0], n[1]) : null; };
   const core: ChunkCore = { key, tile: { x: tx, y: ty }, segs: [], walls: [], edges: [], flags: [], buildings: [], parked: [], cx: (minx + maxx) / 2, cz: (minz + maxz) / 2, bounds: { minx, minz, maxx, maxz } };
 
+  // A roundabout recognised from its shape runs anticlockwise where traffic keeps right, clockwise where it keeps left.
+  for (const road of tile.roads) if (road.inferredRing) road.oneway = opts.drivesLeft ? -1 : 1;
   const NEAR = 120;
   const nearRoad: number[] = []; // midpoints of drivable ground-level pieces in or just outside the tile (x, z pairs)
   for (const road of tile.roads) {

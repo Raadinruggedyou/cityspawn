@@ -9,7 +9,13 @@ import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 const SET = process.argv[2] ?? 'all';
 const PORT = 4174, URL = `http://localhost:${PORT}`;
 const out = 'tests/live-results'; mkdirSync(out, { recursive: true });
-const PLACES = [
+// FIXTURES=<dir>: replay map tiles saved by scripts/fetch-fixtures.mjs instead of the network
+// (for machines without open internet). Terrain still comes from the real server.
+const FIX = process.env.FIXTURES;
+const FIX_CC = { washington: 'US', london: 'GB', tokyo: 'JP', monaco: 'MC', paris: 'FR', sydney: 'AU', cairo: 'EG', hallstatt: 'AT', saopaulo: 'BR', rural: 'MN', ocean: '', amsterdam: 'NL', sanfrancisco: 'US', newyork: 'US', tehran: 'IR' };
+const LEFT = new Set(['GB', 'JP', 'AU']);
+const fixIndex = FIX ? JSON.parse(readFileSync(`${FIX}/index.json`, 'utf8')) : null;
+const PLACES = (FIX ? Object.entries(fixIndex).map(([id, p]) => ({ id, q: `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`, cc: FIX_CC[id] ?? '', side: id === 'ocean' ? '' : LEFT.has(FIX_CC[id]) ? 'Left' : 'Right', set: 'rest', sparse: id === 'rural' || id === 'hallstatt', expectNone: id === 'ocean', note: 'saved tiles' })) : [
   { id: 'washington', q: 'Dupont Circle, Washington', cc: 'US', side: 'Right', set: 'quick' },
   { id: 'london', q: 'Piccadilly Circus, London', cc: 'GB', side: 'Left', set: 'quick' },
   { id: 'tokyo', q: '35.65950, 139.70050', cc: 'JP', side: 'Left', set: 'quick', note: 'Shibuya, by coordinates' },
@@ -21,10 +27,30 @@ const PLACES = [
   { id: 'saopaulo', q: 'Avenida Paulista, São Paulo', cc: 'BR', side: 'Right', set: 'rest' },
   { id: 'rural', q: '46.26400, 102.77500', cc: 'MN', side: 'Right', set: 'rest', note: 'rural Mongolia: sparse data', sparse: true },
   { id: 'ocean', q: '35.00000, -40.00000', cc: '', side: '', set: 'rest', note: 'mid-Atlantic: must say no road', expectNone: true },
-].filter((p) => SET === 'all' || p.set === SET || p.id === SET);
-const PROBE = SET === 'all' || SET === 'quick' || SET === 'probes';
+]).filter((p) => SET === 'all' || p.set === SET || p.id === SET);
+const PROBE = !FIX && (SET === 'all' || SET === 'quick' || SET === 'probes');
+async function replay(ctx, place) {
+  const tilejson = readFileSync(`${FIX}/tilejson.json`, 'utf8');
+  await ctx.route(/tiles\.openfreemap\.org/, (route) => {
+    const u = new globalThis.URL(route.request().url());
+    const cors = { 'access-control-allow-origin': '*' };
+    if (u.pathname === '/planet') return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: tilejson });
+    const m = u.pathname.match(/\/(14)\/(\d+)\/(\d+)\.pbf$/);
+    if (!m) return route.abort();
+    const f = `${FIX}/omt/14/${m[2]}/${m[3]}.pbf`;
+    return route.fulfill({ status: 200, contentType: 'application/x-protobuf', headers: cors, body: existsSync(f) ? readFileSync(f) : Buffer.alloc(0) });
+  });
+  await ctx.route(/photon\.komoot\.io/, (route) => {
+    const u = new globalThis.URL(route.request().url());
+    if (!u.pathname.startsWith('/reverse') || !place.cc) return route.abort();
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ features: [{ geometry: { coordinates: [+u.searchParams.get('lon'), +u.searchParams.get('lat')] }, properties: { name: 'Saved tiles', countrycode: place.cc, osm_type: 'N', osm_id: 1 } }] }) });
+  });
+}
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
+const stopServer = () => { try { process.kill(-server.pid); } catch { server.kill(); } };
+// Wait until the preview server answers (it can take a few seconds on a busy machine).
+for (let i = 0; i < 60; i++) { try { const r = await fetch(`http://localhost:${PORT}/`); if (r.ok) break; } catch {} await new Promise((r) => setTimeout(r, 250)); }
 await new Promise((r) => setTimeout(r, 2000));
 const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,7 +74,7 @@ const state = (page) => page.evaluate(() => {
   return { mode: cs.mode, fps: Math.round(cs.fps), status: s?.status, country: s?.o.country, units: s?.units, drivesLeft: s?.world.region.drivesLeft, style: s?.world.region.style,
     car: c ? { x: +c.x.toFixed(1), z: +c.z.toFixed(1), y: +c.y.toFixed(1), kmh: +(c.v * 3.6).toFixed(1), airborne: c.airborne } : null,
     hud: c ? s.hud() : null, world: s?.world.stats, spawn: s?.spawn ? { street: s.spawn.street, distance: Math.round(s.spawn.distance), canFlip: s.spawn.canFlip } : null,
-    mirrors: cs.mirrors.map((m) => ({ ok: m.ok, fails: m.fails, lastMs: m.lastMs, lastError: m.lastError })), heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null };
+    mirrors: cs.mirrors.map((m) => ({ ok: m.ok, fails: m.fails, lastMs: m.lastMs, lastError: m.lastError })), vector: cs.vector ? { ...cs.vector } : null, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null };
 });
 
 try {
@@ -79,6 +105,7 @@ try {
     const R = { id: place.id, query: place.q, note: place.note ?? '', checks: {}, timings: {} };
     report.places = report.places.filter((p) => p.id !== place.id); report.places.push(R);
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    if (FIX) await replay(ctx, place);
     const page = await ctx.newPage();
     const { net, errors } = watch(page);
     R.net = net; R.errors = errors;
@@ -183,5 +210,5 @@ try {
   lines.splice(4, 0, `**${pass} of ${total} checks passed** across ${report.places.length} places.`, '');
   writeFileSync(`${out}/report.md`, lines.join('\n'));
   console.log(`\n${pass}/${total} live checks passed`);
-  await browser.close(); server.kill();
+  await browser.close(); stopServer();
 }
