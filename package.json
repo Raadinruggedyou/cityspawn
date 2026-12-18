@@ -1,0 +1,31 @@
+{
+  "name": "cityspawn",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "test:server": "node --test server/server.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "server": "node server/server.mjs",
+    "check": "npm run typecheck && npm test && npm run test:server && npm run build && npm run test:e2e",
+    "cost": "node scripts/cost-model.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "maplibre-gl": "^6.22.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "private": true
+}
