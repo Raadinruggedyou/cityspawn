@@ -3,7 +3,7 @@
 // Data © OpenStreetMap contributors (ODbL), schema © OpenMapTiles (CC-BY).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { VectorTile } from '@mapbox/vector-tile';
-import Pbf from 'pbf';
+import { PbfReader } from 'pbf';
 
 const PLACES = {
   washington: [38.9097, -77.0434], london: [51.5101, -0.134], tokyo: [35.6595, 139.7005], monaco: [43.7392, 7.4277],
@@ -37,7 +37,7 @@ for (const [name, [lat, lon]] of Object.entries(PLACES)) {
     writeFileSync(`${out}/omt/${Z}/${x}/${y}.pbf`, buf);
     if (ax || ay) continue;
     // Schema as actually served: layers, counts, attribute keys with sample values.
-    const vt = new VectorTile(new Pbf(buf));
+    const vt = new VectorTile(new PbfReader(buf));
     const s = (summary[name] = {});
     for (const [ln, layer] of Object.entries(vt.layers)) {
       const keys = {}; const types = {};
