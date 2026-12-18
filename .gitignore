@@ -3,3 +3,5 @@ dist
 .env
 .tile-cache
 tests/screenshots
+tests/live-results/
+dist-pages

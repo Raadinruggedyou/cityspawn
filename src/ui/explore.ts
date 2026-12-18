@@ -63,10 +63,13 @@ export class WorldMap {
     const m = this.map;
     if (!m) return Promise.resolve();
     return new Promise((res) => {
-      m.once('moveend', () => res());
-      m.flyTo({ center: [lon, lat], zoom: 18.2, pitch: 72, bearing, duration: 2600, essential: true });
-      const iv = setInterval(() => { if (skip.skipped) { clearInterval(iv); m.stop(); res(); } }, 50);
-      setTimeout(() => clearInterval(iv), 3000);
+      // Never let the camera move block the drive: a hidden tab or a map that
+      // failed to load would otherwise wait for a 'moveend' that never comes.
+      const done = () => { clearInterval(iv); clearTimeout(cap); res(); };
+      const iv = setInterval(() => { if (skip.skipped) { try { m.stop(); } catch {} done(); } }, 50);
+      const cap = setTimeout(done, 3400);
+      m.once('moveend', done);
+      try { m.flyTo({ center: [lon, lat], zoom: 18.2, pitch: 72, bearing, duration: 2600, essential: true }); } catch { done(); }
     });
   }
   resize() { this.map?.resize(); }

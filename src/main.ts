@@ -18,7 +18,7 @@ import { SUGGESTIONS, surprise } from './places';
 import * as api from './net/api';
 import { regionFor } from './geo/region';
 import { TRACK_NAME, TRACK_ORIGIN } from './dev/testTrack';
-import { stats as fetchStats } from './geo/provider';
+import { stats as fetchStats, mirrorHealth } from './geo/provider';
 import type { Quality } from './world/builder';
 
 type Mode = 'landing' | 'explore' | 'drive' | 'garage';
@@ -44,7 +44,7 @@ let pending: { lat: number; lon: number; name: string; detail: string; cc: strin
 let driving = false, paused = false, tookControl = false, upgradeShown = false, warned30 = false;
 let hud: ReturnType<typeof buildHud> | null = null;
 let fps = { frames: 0, t: 0, value: 0 };
-(window as any).__cs = { get session() { return session; }, get fps() { return fps.value; }, get mode() { return mode; }, allowance, fetchStats, get paused() { return paused; } };
+(window as any).__cs = { mirrors: mirrorHealth, get session() { return session; }, get fps() { return fps.value; }, get mode() { return mode; }, allowance, fetchStats, get paused() { return paused; } };
 
 function quality(): Quality {
   const p = settings.preset === 'auto' ? (matchMedia('(pointer: coarse)').matches ? 'medium' : 'high') : settings.preset;
@@ -204,9 +204,12 @@ async function selectPlace(lat: number, lon: number, pl: { name: string; detail:
   const info = pl ?? { name: `${lat.toFixed(5)}, ${lon.toFixed(5)}`, detail: 'Dropped pin', cc: '' };
   pending = { lat, lon, ...info };
   renderPanel('loading', 'Locating your street…');
-  if (!pl && !dev) placeFor(lat, lon).then((p) => { if (pending && pending.lat === lat) { pending.name = p.name ?? pending.name; pending.detail = p.detail ?? ''; pending.cc ||= p.countryCode ?? ''; renderPanel(); } });
+  // A dropped pin has no country yet: the reverse lookup usually answers first, the map server is the fallback.
+  const named = !pl && !dev ? placeFor(lat, lon) : null;
+  named?.then((p) => { if (pending && pending.lat === lat && pending.lon === lon) { pending.name = p.name ?? pending.name; pending.detail = p.detail ?? ''; pending.cc ||= p.countryCode ?? ''; renderPanel(); } });
+  const countryHint = !info.cc && !dev ? (named ?? placeFor(lat, lon)).then((p) => p.countryCode ?? '', () => '') : undefined;
   const carId = store.car();
-  const s = new Session(stage, { lat, lon, country: info.cc, place: (info.detail && !info.detail.includes(info.name) && !info.name.includes(info.detail) ? `${info.name}, ${info.detail}` : info.name).slice(0, 80), spec: vehicle(carId), look: look(carId), quality: quality(), testTrack: dev });
+  const s = new Session(stage, { lat, lon, country: info.cc, countryHint, place: (info.detail && !info.detail.includes(info.name) && !info.name.includes(info.detail) ? `${info.name}, ${info.detail}` : info.name).slice(0, 80), spec: vehicle(carId), look: look(carId), quality: quality(), testTrack: dev });
   session = s;
   try {
     const sp = await s.prepare((st) => renderPanel('loading', st), prepCtl.signal);
@@ -234,7 +237,7 @@ function renderPanel(state?: 'loading' | 'ready' | 'none' | 'error', msg?: strin
   const dirName = sp ? compass(sp.yaw) : '—';
   const far = sp && sp.distance > 150;
   const statusCls = state === 'ready' ? 'ok' : state === 'loading' ? '' : 'err';
-  const statusText = state === 'ready' ? (dev ? 'Ready to drive. Synthetic test data.' : 'Ready to drive.') : state === 'none' ? 'No public road found near this pin. Try moving the pin onto a street.' : state === 'error' ? `Map data couldn’t load (${msg}).` : msg ?? '';
+  const statusText = state === 'ready' ? (dev ? 'Ready to drive. Synthetic test data.' : 'Ready to drive.') : state === 'none' ? 'No public road found near this pin. Try moving the pin onto a street.' : state === 'error' ? (navigator.onLine === false ? 'You appear to be offline. Reconnect, then retry.' : `Map data couldn’t load (${msg}). The free public map servers get busy; Retry usually works.`) : msg ?? '';
   panelEl = h('aside', { class: 'panel glass', 'aria-label': 'Selected location' },
     h('header', {}, h('div', {}, h('h2', {}, pending.name), h('div', { class: 'muted', style: { fontSize: '14px' } }, pending.detail || (dev ? '' : 'Real-world map data')))),
     dev ? h('p', { class: 'notice' }, 'Development test track: synthetic streets for testing. Not a real location.') : null,

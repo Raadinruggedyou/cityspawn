@@ -19,7 +19,17 @@ import { regionFor } from './geo/region';
 
 export interface Hud { street: string; place: string; speed: number; units: 'kmh' | 'mph'; gear: string; rpm: number; redline: number; lights: boolean; loadingAhead: boolean; failedAhead: boolean; destination: string | null; destDistance: number | null; offRoute: boolean; onRoad: boolean }
 
-export interface SessionOpts { lat: number; lon: number; country: string; place: string; spec: VehicleSpec; look: Look; quality: Quality; testTrack?: boolean; yawHint?: number; exact?: { y: number; yaw: number; roadId: number } }
+export interface SessionOpts { lat: number; lon: number; country: string; countryHint?: Promise<string>; place: string; spec: VehicleSpec; look: Look; quality: Quality; testTrack?: boolean; yawHint?: number; exact?: { y: number; yaw: number; roadId: number } }
+
+/** First non-empty answer wins; '' once every source is empty, failed or the time is up. */
+function firstNonEmpty(ps: Promise<string>[], ms: number): Promise<string> {
+  return new Promise((res) => {
+    let left = ps.length;
+    const miss = () => { if (--left === 0) res(''); };
+    for (const p of ps) p.then((v) => (v ? res(v) : miss()), miss);
+    setTimeout(() => res(''), ms);
+  });
+}
 
 class TrackProvider extends TileProvider {
   constructor() { super(4, 0, null); }
@@ -63,24 +73,32 @@ export class Session {
   async prepare(onStage: (s: string) => void, signal?: AbortSignal): Promise<SpawnPose | null> {
     const [px, pz] = this.pinLocal();
     onStage((this.status = 'Locating your street…'));
+    const t = { x: lonToTileX(this.o.lon, TILE_Z), y: latToTileY(this.o.lat, TILE_Z) };
+    const key = `${TILE_Z}/${t.x}/${t.y}`;
+    // Roads start downloading at once. Building waits for the country, which
+    // decides the driving side and regional style; that lookup is time-boxed.
+    this.world.update(px, pz, 0, 0);
     if (!this.o.country && !this.o.testTrack) {
-      const cc = await this.provider.country(this.o.lat, this.o.lon).catch(() => '');
+      const sources = [this.provider.country(this.o.lat, this.o.lon, signal)];
+      if (this.o.countryHint) sources.push(this.o.countryHint);
+      const cc = await firstNonEmpty(sources, 9000);
       if (cc) { this.world.region = regionFor(cc); this.units = this.world.region.units; this.o.country = cc; }
     }
     if (signal?.aborted) return null;
     onStage((this.status = 'Loading nearby roads…'));
-    const t = { x: lonToTileX(this.o.lon, TILE_Z), y: latToTileY(this.o.lat, TILE_Z) };
-    const key = `${TILE_Z}/${t.x}/${t.y}`;
-    // Request the pin's tile first, then neighbours; wait until the pin's tile is built.
-    const deadline = performance.now() + 60000;
+    // Wait until the pin's tile is built; neighbours follow.
+    const deadline = performance.now() + 80000;
+    let ready = false;
     while (!signal?.aborted && performance.now() < deadline) {
       this.world.update(px, pz, 0, 0);
       const c = this.world.chunks.get(key);
       if (c?.state === 'building') { onStage((this.status = 'Building your neighborhood…')); this.world.buildNow(key); }
-      if (c?.state === 'ready') break;
+      if (c?.state === 'ready') { ready = true; break; }
       if (c?.state === 'failed') { this.status = 'Could not load map data for this spot.'; throw new Error(c.error || 'tile failed'); }
       await new Promise((r) => setTimeout(r, 50));
     }
+    if (signal?.aborted) return null;
+    if (!ready) { this.status = 'Could not load map data for this spot.'; throw new Error('map servers are not answering'); }
     if (signal?.aborted) return null;
     onStage((this.status = 'Building your neighborhood…'));
     // Neighbours that already arrived get built now so the first view isn't empty.
