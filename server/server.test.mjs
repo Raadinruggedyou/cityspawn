@@ -18,7 +18,8 @@ function harness(envOver = {}, clock = { t: Date.parse('2027-03-01T12:00:00Z') }
     let status = 0, out = '';
     const res = { writeHead: (s) => (status = s), end: (b) => (out = b) };
     await handle({ method, url: path, headers }, res, body);
-    return { status, body: out ? JSON.parse(out) : null };
+    let parsed = null; try { parsed = out ? JSON.parse(out) : null; } catch { parsed = out; }
+    return { status, body: parsed };
   };
   const hook = (evt) => { const raw = JSON.stringify(evt); return req('POST', '/api/stripe/webhook', { body: raw, headers: { 'stripe-signature': signForTest(raw, SECRET, Math.floor(clock.t / 1000)) } }); };
   return { store, req, hook, calls, clock };
@@ -158,4 +159,11 @@ test('shared tile cache deduplicates concurrent requests and serves later hits f
   assert.equal(JSON.parse(TileCache.unzip(a)).roads.length, 3);
   assert.equal(cache.metrics.hits, 1);
   await assert.rejects(cache.get(16, -1, 3));
+});
+
+test('admin page is served without data and the data stays token-gated', async () => {
+  const { req } = harness();
+  const r = await req('GET', '/admin');
+  assert.equal(r.status, 200);
+  assert.equal((await req('GET', '/api/admin/metrics')).status, 401);
 });

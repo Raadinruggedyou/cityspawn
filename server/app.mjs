@@ -3,6 +3,13 @@ import { publicCatalog, item, FREE_DAILY_SECONDS } from './catalog.mjs';
 import { entitlementsFrom } from './grants.mjs';
 import { verifySignature, createCheckout, applyEvent } from './stripe.mjs';
 
+const ADMIN_HTML = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CitySpawn admin</title>
+<style>body{font:15px system-ui;background:#07111F;color:#fff;max-width:720px;margin:32px auto;padding:0 16px}input,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #8496FF;background:#101E35;color:#fff}button{background:#8496FF;color:#07111F;cursor:pointer}table{width:100%;border-collapse:collapse;margin-top:16px}td{padding:8px;border-bottom:1px solid #101E35}pre{background:#101E35;padding:12px;border-radius:10px;overflow:auto}.m{color:#A9B9D0}</style>
+<h1>CitySpawn admin</h1><p class=m>Enter the admin token. It stays in this tab only and is never stored.</p>
+<form id=f><input id=t type=password autocomplete=off placeholder="Admin token"> <button>Load</button></form><div id=o></div>
+<script>f.onsubmit=async(e)=>{e.preventDefault();const r=await fetch('/api/admin/metrics',{headers:{authorization:'Bearer '+t.value}});if(!r.ok){o.textContent='Not authorized.';return}const d=await r.json(),$=(c)=>'$'+(c/100).toFixed(2);
+o.innerHTML='<table>'+[['Revenue (test mode)',$(d.revenueCents)],['Refunds',$(d.refundsCents)],['Day Passes',d.dayPass],['Unlimited',d.unlimited],['Car purchases',d.cars],['Paid purchases',d.purchases]].map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join('')+'</table><p class=m></p><h3>Tile cache</h3><pre></pre><h3>Recent audit entries</h3><pre></pre>';
+o.querySelector('p').textContent=d.note;const p=o.querySelectorAll('pre');p[0].textContent=JSON.stringify(d.tiles,null,2);p[1].textContent=JSON.stringify(d.audit,null,2)}</script>`;
 export function config(env) {
   const missing = ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_PRICE_DAY_PASS', 'STRIPE_PRICE_UNLIMITED'].filter((k) => !env[k]);
   const live = (env.STRIPE_SECRET_KEY ?? '').startsWith('sk_live');
@@ -42,6 +49,7 @@ export function makeApp({ env, store, tiles, fetcher = fetch, now = () => Date.n
         res.writeHead(200, { 'content-type': 'application/json', 'content-encoding': 'gzip', 'cache-control': 'public, max-age=604800', 'access-control-allow-origin': '*' });
         return res.end(gz);
       }
+      if (url.pathname === '/admin' && req.method === 'GET') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'", 'x-frame-options': 'DENY' }); return res.end(ADMIN_HTML); }
       if (url.pathname === '/api/admin/metrics') {
         if (!env.ADMIN_TOKEN || req.headers.authorization !== `Bearer ${env.ADMIN_TOKEN}`) return json(res, 401, { error: 'unauthorized' });
         const all = await store.allPurchases();

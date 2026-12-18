@@ -48,7 +48,7 @@ Guests can play without an account. The free 5 minutes per day are tracked local
 - `tsc`: no errors.
 - Unit tests: **30/30** pass.
   - Covered: 0–100 km/h in 6.8–7.4 s; 100–0 km/h in 41–44 m; steering ramps; same result at 30, 60 and 120 Hz; swept collisions and glancing slides; a 2.5 km drive with no lost contact; a bridge kept separate from the road under it; roads joining only at shared nodes; oneway routing through 3 or more junctions with reroute; spawning in the correct lane; unloading removes colliders.
-- Server tests: **13/13** pass.
+- Server tests: **14/14** pass.
   - Covered: rejects bad, stale or tampered signatures; ignores duplicate and out-of-order webhooks; a refund removes only the refunded item; the Day Pass expires after 24 h; live-mode events are rejected; each allowance report is capped.
 - Browser checks: **20/20** pass in headless Chrome (SwiftShader), on desktop, phone portrait and phone landscape, **using the synthetic test track only**.
 - `vite build` succeeds. It warns that the main chunk is over 1.5 MB.
@@ -57,7 +57,7 @@ Guests can play without an account. The free 5 minutes per day are tracked local
 
 - **No real city has been tested yet.** The build container could not reach Overpass, Photon or OpenFreeMap (the proxy blocked them). The live data path has unit tests on OSM-format data, but it has not been run against a real place. Run it on your own machine to try real cities.
 - Stripe and Supabase have not been connected, because no keys were available. Checkout stays disabled, and the app says so.
-- The admin dashboard exists only as an API (`/api/admin/metrics`, protected by `ADMIN_TOKEN`). There is no UI page for it yet.
+- The admin page is at `/admin` on the server. It asks for `ADMIN_TOKEN` and shows revenue, purchases and tile-cache stats. Usage analytics (users, sessions, distance) are not implemented, because no analytics store is configured.
 - Frame rates were measured under software rendering only (about 10 fps). This is not a benchmark for a real device.
 - Satellite imagery is turned off, because free imagery sources don't allow this use.
 - The main bundle is large. MapLibre could be lazy-loaded to make the first load smaller.
