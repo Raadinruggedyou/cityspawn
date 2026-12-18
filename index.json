@@ -1,0 +1,632 @@
+{
+ "washington": {
+  "lat": 38.9097,
+  "lon": -77.0434,
+  "tiles": [
+   {
+    "key": "14/4685/6266",
+    "status": 200,
+    "bytes": 492573,
+    "ms": 64,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/4686/6266",
+    "status": 200,
+    "bytes": 428520,
+    "ms": 27,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/4685/6267",
+    "status": 200,
+    "bytes": 482543,
+    "ms": 36,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/4686/6267",
+    "status": 200,
+    "bytes": 512493,
+    "ms": 34,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "london": {
+  "lat": 51.5101,
+  "lon": -0.134,
+  "tiles": [
+   {
+    "key": "14/8185/5447",
+    "status": 200,
+    "bytes": 835544,
+    "ms": 45,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8186/5447",
+    "status": 200,
+    "bytes": 797258,
+    "ms": 34,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8185/5448",
+    "status": 200,
+    "bytes": 565521,
+    "ms": 34,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8186/5448",
+    "status": 200,
+    "bytes": 570572,
+    "ms": 31,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "tokyo": {
+  "lat": 35.6595,
+  "lon": 139.7005,
+  "tiles": [
+   {
+    "key": "14/14549/6452",
+    "status": 200,
+    "bytes": 568242,
+    "ms": 32,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/14550/6452",
+    "status": 200,
+    "bytes": 664018,
+    "ms": 33,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/14549/6453",
+    "status": 200,
+    "bytes": 549448,
+    "ms": 29,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/14550/6453",
+    "status": 200,
+    "bytes": 589328,
+    "ms": 30,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "monaco": {
+  "lat": 43.7392,
+  "lon": 7.4277,
+  "tiles": [
+   {
+    "key": "14/8530/5974",
+    "status": 200,
+    "bytes": 74438,
+    "ms": 22,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8529/5974",
+    "status": 200,
+    "bytes": 260298,
+    "ms": 33,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8530/5973",
+    "status": 200,
+    "bytes": 147879,
+    "ms": 24,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8529/5973",
+    "status": 200,
+    "bytes": 173297,
+    "ms": 30,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "paris": {
+  "lat": 48.8738,
+  "lon": 2.295,
+  "tiles": [
+   {
+    "key": "14/8296/5635",
+    "status": 200,
+    "bytes": 580137,
+    "ms": 28,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8295/5635",
+    "status": 200,
+    "bytes": 336792,
+    "ms": 21,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8296/5634",
+    "status": 200,
+    "bytes": 497086,
+    "ms": 25,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8295/5634",
+    "status": 200,
+    "bytes": 330176,
+    "ms": 24,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "sydney": {
+  "lat": -33.8613,
+  "lon": 151.2106,
+  "tiles": [
+   {
+    "key": "14/15073/9831",
+    "status": 200,
+    "bytes": 526883,
+    "ms": 43,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/15074/9831",
+    "status": 200,
+    "bytes": 221014,
+    "ms": 21,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/15073/9832",
+    "status": 200,
+    "bytes": 668480,
+    "ms": 31,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/15074/9832",
+    "status": 200,
+    "bytes": 431078,
+    "ms": 23,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "cairo": {
+  "lat": 30.0444,
+  "lon": 31.2357,
+  "tiles": [
+   {
+    "key": "14/9613/6757",
+    "status": 200,
+    "bytes": 264402,
+    "ms": 25,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/9614/6757",
+    "status": 200,
+    "bytes": 356593,
+    "ms": 26,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/9613/6756",
+    "status": 200,
+    "bytes": 302523,
+    "ms": 26,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/9614/6756",
+    "status": 200,
+    "bytes": 323025,
+    "ms": 26,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "hallstatt": {
+  "lat": 47.5622,
+  "lon": 13.6493,
+  "tiles": [
+   {
+    "key": "14/8813/5724",
+    "status": 200,
+    "bytes": 30766,
+    "ms": 273,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8812/5724",
+    "status": 200,
+    "bytes": 19404,
+    "ms": 188,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8813/5725",
+    "status": 200,
+    "bytes": 41184,
+    "ms": 204,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8812/5725",
+    "status": 200,
+    "bytes": 36901,
+    "ms": 176,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "saopaulo": {
+  "lat": -23.5614,
+  "lon": -46.6559,
+  "tiles": [
+   {
+    "key": "14/6068/9295",
+    "status": 200,
+    "bytes": 628595,
+    "ms": 27,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/6069/9295",
+    "status": 200,
+    "bytes": 622815,
+    "ms": 37,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/6068/9296",
+    "status": 200,
+    "bytes": 531041,
+    "ms": 27,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/6069/9296",
+    "status": 200,
+    "bytes": 524950,
+    "ms": 30,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "rural": {
+  "lat": 46.264,
+  "lon": 102.775,
+  "tiles": [
+   {
+    "key": "14/12869/5811",
+    "status": 200,
+    "bytes": 30876,
+    "ms": 179,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/12868/5811",
+    "status": 200,
+    "bytes": 13941,
+    "ms": 183,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/12869/5810",
+    "status": 200,
+    "bytes": 19886,
+    "ms": 172,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/12868/5810",
+    "status": 200,
+    "bytes": 5370,
+    "ms": 180,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "ocean": {
+  "lat": 35,
+  "lon": -40,
+  "tiles": [
+   {
+    "key": "14/6371/6489",
+    "status": 200,
+    "bytes": 65,
+    "ms": 172,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/6372/6489",
+    "status": 200,
+    "bytes": 65,
+    "ms": 175,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/6371/6490",
+    "status": 200,
+    "bytes": 65,
+    "ms": 193,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/6372/6490",
+    "status": 200,
+    "bytes": 65,
+    "ms": 180,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "amsterdam": {
+  "lat": 52.3731,
+  "lon": 4.8926,
+  "tiles": [
+   {
+    "key": "14/8414/5384",
+    "status": 200,
+    "bytes": 916329,
+    "ms": 31,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8415/5384",
+    "status": 200,
+    "bytes": 604070,
+    "ms": 24,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8414/5383",
+    "status": 200,
+    "bytes": 677748,
+    "ms": 26,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/8415/5383",
+    "status": 200,
+    "bytes": 461130,
+    "ms": 21,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "sanfrancisco": {
+  "lat": 37.8021,
+  "lon": -122.4187,
+  "tiles": [
+   {
+    "key": "14/2620/6331",
+    "status": 200,
+    "bytes": 678813,
+    "ms": 28,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/2621/6331",
+    "status": 200,
+    "bytes": 505903,
+    "ms": 28,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/2620/6330",
+    "status": 200,
+    "bytes": 119940,
+    "ms": 25,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/2621/6330",
+    "status": 200,
+    "bytes": 54492,
+    "ms": 34,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "newyork": {
+  "lat": 40.758,
+  "lon": -73.9855,
+  "tiles": [
+   {
+    "key": "14/4824/6157",
+    "status": 200,
+    "bytes": 691094,
+    "ms": 28,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/4825/6157",
+    "status": 200,
+    "bytes": 731727,
+    "ms": 26,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/4824/6156",
+    "status": 200,
+    "bytes": 333097,
+    "ms": 24,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/4825/6156",
+    "status": 200,
+    "bytes": 533495,
+    "ms": 26,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ },
+ "tehran": {
+  "lat": 35.6892,
+  "lon": 51.389,
+  "tiles": [
+   {
+    "key": "14/10530/6451",
+    "status": 200,
+    "bytes": 195799,
+    "ms": 24,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/10531/6451",
+    "status": 200,
+    "bytes": 238110,
+    "ms": 21,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/10530/6450",
+    "status": 200,
+    "bytes": 282640,
+    "ms": 24,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   },
+   {
+    "key": "14/10531/6450",
+    "status": 200,
+    "bytes": 317010,
+    "ms": 22,
+    "encoding": "gzip",
+    "cors": "*",
+    "cache": "max-age=315360000, public"
+   }
+  ]
+ }
+}
