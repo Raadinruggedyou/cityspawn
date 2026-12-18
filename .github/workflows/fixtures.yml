@@ -1,0 +1,25 @@
+# Downloads a handful of real vector tiles for tests and publishes them to the
+# `ci/fixtures` branch. Data © OpenStreetMap contributors, © OpenMapTiles.
+name: fixtures
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/fetch-fixtures.mjs', '.github/workflows/fixtures.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/fetch-fixtures.mjs
+      - run: bash scripts/publish-results.sh fixtures

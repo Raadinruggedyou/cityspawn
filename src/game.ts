@@ -43,7 +43,7 @@ class TrackTerrain implements HeightSource {
 }
 
 export class Session {
-  frame: Frame; world: World; provider: TileProvider; terrain: HeightSource & { ensure?(lat: number, lon: number): Promise<void> };
+  frame: Frame; world: World; provider: TileProvider; terrain: HeightSource & { ensure?(lat: number, lon: number): Promise<void>; ensureBox?(s: number, w: number, n: number, e: number): Promise<void> };
   spawn: SpawnPose | null = null; flip = false;
   car?: CarSim; model?: CarModel; rig: CameraRig; traffic?: Traffic;
   units: 'kmh' | 'mph';

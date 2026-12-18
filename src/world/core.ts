@@ -14,7 +14,7 @@ export interface Seg {
 }
 export interface Wall { owner: string; ax: number; az: number; bx: number; bz: number; ymin: number; ymax: number; kind: 'building' | 'rail' }
 export interface GNode { id: number; x: number; z: number; y: number; out: GEdge[]; inc: number }
-export interface GEdge { owner: string; from: number; to: number; road: Road; len: number; forward: boolean }
+export interface GEdge { owner: string; from: number; to: number; road: Road; len: number; forward: boolean; refs?: number }
 export interface Flag { kind: 'hairpin' | 'step'; x: number; z: number; roadId: number }
 
 export interface ChunkCore {
@@ -84,30 +84,34 @@ export function buildCore(tile: TileData, tx: number, ty: number, z: number, fra
   const P = (id: number) => { const n = tile.nodes[id]; return n ? frame.toLocal(n[0], n[1]) : null; };
   const core: ChunkCore = { key, tile: { x: tx, y: ty }, segs: [], walls: [], edges: [], flags: [], buildings: [], parked: [], cx: (minx + maxx) / 2, cz: (minz + maxz) / 2, bounds: { minx, minz, maxx, maxz } };
 
+  const NEAR = 120;
+  const nearRoad: number[] = []; // midpoints of drivable ground-level pieces in or just outside the tile (x, z pairs)
   for (const road of tile.roads) {
     const ids = road.nodes.filter((n) => tile.nodes[n]);
     const pts = ids.map((n) => P(n)!) as [number, number][];
     if (pts.length < 2) continue;
     const deck = road.bridge || road.tunnel;
-    const prof = roadProfile(road, pts, heights);
+    let profFn: ((i: number, t: number) => number) | null = null;
+    const prof = (i: number, t: number) => (profFn ??= roadProfile(road, pts, heights))(i, t);
     const cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     for (let i = 1; i < pts.length; i++) {
       const [ax, az] = pts[i - 1], [bx, bz] = pts[i];
       const len = Math.hypot(bx - ax, bz - az);
-      if (len < 0.01 || !inside((ax + bx) / 2, (az + bz) / 2)) continue;
-      // Hairpin check: a reversal > 150 degrees between two short segments is implausible.
-      if (i >= 2) {
-        const [px, pz] = pts[i - 2];
-        const d1x = ax - px, d1z = az - pz, d2x = bx - ax, d2z = bz - az;
-        const l1 = Math.hypot(d1x, d1z);
-        const cos = (d1x * d2x + d1z * d2z) / (l1 * len || 1);
-        if (cos < -0.866 && (l1 < 15 || len < 15)) core.flags.push({ kind: 'hairpin', x: ax, z: az, roadId: road.id });
-      }
+      if (len < 0.01) continue;
+      // Quick reject: the node-to-node span never comes near this tile.
+      if (Math.max(ax, bx) < minx - NEAR || Math.min(ax, bx) > maxx + NEAR || Math.max(az, bz) < minz - NEAR || Math.min(az, bz) > maxz + NEAR) continue;
       const n = Math.max(1, Math.ceil(len / SUB));
+      let owned = 0;
       for (let k = 0; k < n; k++) {
         const t0 = k / n, t1 = (k + 1) / n;
         const sx = ax + (bx - ax) * t0, sz = az + (bz - az) * t0, ex = ax + (bx - ax) * t1, ez = az + (bz - az) * t1;
+        const mx = (sx + ex) / 2, mz = (sz + ez) / 2;
+        if (road.drivable && !deck && mx > minx - NEAR && mx < maxx + NEAR && mz > minz - NEAR && mz < maxz + NEAR) nearRoad.push(mx, mz);
+        // Each ~10 m piece belongs to the tile under its midpoint, so a long straight road
+        // between two distant map nodes exists wherever the car is, not only near its middle.
+        if (!inside(mx, mz)) continue;
+        owned++;
         const sy = deck ? prof(i, t0) : heights.at(sx, sz);
         const ey = deck ? prof(i, t1) : heights.at(ex, ez);
         core.segs.push({ owner: key, road, ax: sx, az: sz, ay: sy, bx: ex, bz: ez, by: ey, hw: road.width / 2, deck, nodeA: ids[i - 1], nodeB: ids[i] });
@@ -120,6 +124,16 @@ export function buildCore(tile: TileData, tx: number, ty: number, z: number, fra
           for (const side of [1, -1]) core.walls.push({ owner: key, kind: 'rail', ax: sx + nx * off * side, az: sz + nz * off * side, bx: ex + nx * off * side, bz: ez + nz * off * side, ymin: y0, ymax: y1 });
         }
       }
+      if (!owned) continue;
+      // Hairpin check: a reversal > 150 degrees between two short segments is implausible.
+      if (i >= 2) {
+        const [px, pz] = pts[i - 2];
+        const d1x = ax - px, d1z = az - pz, d2x = bx - ax, d2z = bz - az;
+        const l1 = Math.hypot(d1x, d1z);
+        const cos = (d1x * d2x + d1z * d2z) / (l1 * len || 1);
+        if (cos < -0.866 && (l1 < 15 || len < 15) && inside(ax, az)) core.flags.push({ kind: 'hairpin', x: ax, z: az, roadId: road.id });
+      }
+      // Every tile that holds part of the span contributes its graph edge; the graph counts references.
       if (road.drivable) {
         const fwd = road.oneway !== -1, back = road.oneway !== 1;
         if (fwd) core.edges.push({ owner: key, from: ids[i - 1], to: ids[i], road, len, forward: true });
@@ -127,7 +141,6 @@ export function buildCore(tile: TileData, tx: number, ty: number, z: number, fra
       }
     }
   }
-
 
   // Deterministic parked cars along the kerb of two-way local streets; they have real colliders.
   if (opts.parked !== false) {
@@ -156,7 +169,6 @@ export function buildCore(tile: TileData, tx: number, ty: number, z: number, fra
     }
   }
 
-  const driveSegs = core.segs.filter((s) => s.road.drivable && !s.deck);
   for (const b of tile.buildings) {
     const pts = b.ring.map(([la, lo]) => frame.toLocal(la, lo));
     let cx = 0, cz = 0;
@@ -167,9 +179,14 @@ export function buildCore(tile: TileData, tx: number, ty: number, z: number, fra
     for (const [x, zz] of pts) base = Math.min(base, heights.at(x, zz));
     // No collider for overhangs, canopies, or footprints that a drivable road passes through.
     let collide = b.minHeight < 2.5 && b.kind !== 'roof' && b.kind !== 'carport';
-    if (collide) for (const s of driveSegs) {
-      if (Math.abs(s.ax - cx) > 150 || Math.abs(s.az - cz) > 150) continue;
-      if (pointInPoly((s.ax + s.bx) / 2, (s.az + s.bz) / 2, pts) || pointInPoly(s.ax, s.az, pts)) { collide = false; break; }
+    if (collide) {
+      let bx0 = Infinity, bz0 = Infinity, bx1 = -Infinity, bz1 = -Infinity;
+      for (const [x, zz] of pts) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); bz0 = Math.min(bz0, zz); bz1 = Math.max(bz1, zz); }
+      for (let k = 0; k < nearRoad.length; k += 2) {
+        const x = nearRoad[k], zz = nearRoad[k + 1];
+        if (x < bx0 || x > bx1 || zz < bz0 || zz > bz1) continue;
+        if (pointInPoly(x, zz, pts)) { collide = false; break; }
+      }
     }
     core.buildings.push({ b, pts, base, collide });
     if (collide) for (let i = 0; i < pts.length - 1; i++) core.walls.push({ owner: key, kind: 'building', ax: pts[i][0], az: pts[i][1], bx: pts[i + 1][0], bz: pts[i + 1][1], ymin: base - 1, ymax: base + b.height });
@@ -186,14 +203,21 @@ export class RoadGraph {
     for (const e of core.edges) {
       for (const id of [e.from, e.to]) if (!this.nodes.has(id)) { const p = pos(id); if (p) this.nodes.set(id, { id, x: p[0], y: p[1], z: p[2], out: [], inc: 0 }); }
       const a = this.nodes.get(e.from), b = this.nodes.get(e.to);
-      if (a && b) { a.out.push(e); b.inc++; }
+      if (!a || !b) continue;
+      // A span crossing several tiles is offered by each of them: keep one edge, count its holders.
+      const same = a.out.find((x) => x.to === e.to && x.road.id === e.road.id);
+      if (same) same.refs = (same.refs ?? 1) + 1;
+      else { e.refs = 1; a.out.push(e); b.inc++; }
     }
   }
   remove(key: string) {
     for (const e of this.byOwner.get(key) ?? []) {
       const a = this.nodes.get(e.from), b = this.nodes.get(e.to);
-      if (a) a.out = a.out.filter((x) => x !== e);
-      if (b) b.inc--;
+      if (!a) continue;
+      const same = a.out.find((x) => x.to === e.to && x.road.id === e.road.id);
+      if (!same) continue;
+      same.refs = (same.refs ?? 1) - 1;
+      if (same.refs <= 0) { a.out = a.out.filter((x) => x !== same); if (b) b.inc--; }
     }
     this.byOwner.delete(key);
     for (const [id, n] of this.nodes) if (!n.out.length && n.inc <= 0) this.nodes.delete(id);
@@ -254,6 +278,9 @@ export class WorldIndex {
     for (const c of this.cores.values()) { const b = c.bounds; if (x >= b.minx && x < b.maxx && z >= b.minz && z < b.maxz) return true; }
     return false;
   }
+
+  /** Height of the ground surface (not road decks) at a point. */
+  groundAt(x: number, z: number) { return this.heights.at(x, z) - 0.18; }
 
   /** Road surface under a point. Picks the deck nearest the hint height so bridges and the road below stay separate. */
   surface(x: number, z: number, hint: number): { y: number; seg: Seg | null; onRoad: boolean } {

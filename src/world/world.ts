@@ -1,7 +1,7 @@
 // Streams geographic tiles around the car: nearby roads first, predictive
 // preloading ahead, cancellation of stale requests, bounded cache, GPU disposal.
 import * as THREE from 'three';
-import { Frame, lonToTileX, latToTileY, type LatLon } from '../geo/proj';
+import { Frame, lonToTileX, latToTileY, tileBounds } from '../geo/proj';
 import { TileProvider, TILE_Z, stats as fetchStats } from '../geo/provider';
 import type { TileData } from '../geo/osm';
 import { Terrain, type HeightSource } from '../geo/elevation';
@@ -25,7 +25,7 @@ export class World {
   private renderOrigin = { x: 0, z: 0 };
   loadRadius = 650; unloadRadius = 1150; maxChunks = 36;
 
-  constructor(public frame: Frame, public provider: TileProvider, public terrain: HeightSource & { ensure?(lat: number, lon: number): Promise<void> }, country: string, public quality: Quality, private ev: WorldEvents = {}) {
+  constructor(public frame: Frame, public provider: TileProvider, public terrain: HeightSource & { ensure?(lat: number, lon: number): Promise<void>; ensureBox?(s: number, w: number, n: number, e: number): Promise<void> }, country: string, public quality: Quality, private ev: WorldEvents = {}) {
     this.region = regionFor(country);
     this.heights = { at: (x, z) => { const ll = frame.toLatLon(x, z); return terrain.sample(ll.lat, ll.lon) ?? 0; } };
     this.index = new WorldIndex(this.heights);
@@ -95,12 +95,14 @@ export class World {
       const data = await this.provider.get(c.x, c.y, c.dist);
       if (this.chunks.get(c.key) !== c) return;
       // Terrain for the tile and its surroundings must be ready before geometry.
-      if (this.terrain.ensure) {
-        const [ax, az] = this.frame.toLocal(0, 0); void ax; void az;
-        const pts: LatLon[] = [];
-        for (const id in data.nodes) { const n = data.nodes[id]; pts.push({ lat: n[0], lon: n[1] }); if (pts.length > 4000) break; }
-        const keys = new Set<string>();
-        await Promise.all(pts.filter((p) => { const k = `${p.lat.toFixed(2)},${p.lon.toFixed(2)}`; if (keys.has(k)) return false; keys.add(k); return true; }).map((p) => this.terrain.ensure!(p.lat, p.lon)));
+      if (this.terrain.ensureBox) {
+        // Heights are sampled inside the tile (plus a margin so they blend across terrain
+        // tiles), and along the whole length of bridges and tunnels for their deck profile.
+        const tb = tileBounds(c.x, c.y, TILE_Z);
+        const jobs = [this.terrain.ensureBox(tb.s, tb.w, tb.n, tb.e)];
+        if (this.terrain.ensure) for (const r of data.roads) if (r.bridge || r.tunnel) for (const id of r.nodes) { const n = data.nodes[id]; if (n) jobs.push(this.terrain.ensure(n[0], n[1])); }
+        await Promise.all(jobs);
+        if (this.chunks.get(c.key) !== c) return;
       }
       c.data = data; c.state = 'building'; this.buildQueue.push(c); this.ev.onChunk?.(c.key, c.state);
     } catch (e: any) {
@@ -152,6 +154,29 @@ export class World {
     }
     return cap;
   }
+
+  /** Numbers that describe how well roads sit on the terrain (used by the live checks). */
+  diagnose() {
+    const slopes: number[] = []; let pieces = 0, buried = 0, floating = 0, minY = Infinity, maxY = -Infinity, steps = 0;
+    for (const c of this.chunks.values()) for (const s of c.core?.segs ?? []) {
+      if (!s.road.drivable) continue;
+      const len = Math.hypot(s.bx - s.ax, s.bz - s.az); if (len < 0.5) continue;
+      pieces++; slopes.push(Math.abs(s.by - s.ay) / len);
+      minY = Math.min(minY, s.ay); maxY = Math.max(maxY, s.ay);
+      if (s.deck) continue;
+      // Ground beside the road compared with the road surface: above = the road looks buried, far below = it floats.
+      const nx = -(s.bz - s.az) / len, nz = (s.bx - s.ax) / len, mx = (s.ax + s.bx) / 2, mz = (s.az + s.bz) / 2, my = (s.ay + s.by) / 2;
+      let worstUp = 0, worstDown = 0;
+      for (const side of [1, -1]) { const g = this.groundAt(mx + nx * s.hw * side, mz + nz * s.hw * side) - my; worstUp = Math.max(worstUp, g); worstDown = Math.min(worstDown, g); }
+      if (worstUp > 0.02) buried++;
+      if (worstDown < -0.6) floating++;
+    }
+    slopes.sort((a, b) => a - b);
+    const q = (p: number) => (slopes.length ? +(slopes[Math.min(slopes.length - 1, Math.floor(slopes.length * p))] * 100).toFixed(1) : 0);
+    return { pieces, slopePct: { p50: q(0.5), p90: q(0.9), p99: q(0.99), max: q(1) }, buriedPct: pieces ? +((buried / pieces) * 100).toFixed(1) : 0, floatingPct: pieces ? +((floating / pieces) * 100).toFixed(1) : 0, heightRange: pieces ? [Math.round(minY), Math.round(maxY)] : [0, 0], steps };
+  }
+  /** Height of the drawn ground surface at a point (the same surface the ground mesh shows). */
+  groundAt(x: number, z: number) { return this.index.groundAt(x, z); }
 
   dispose() { for (const c of [...this.chunks.values()]) this.unload(c); this.root.removeFromParent(); }
   get readyCount() { let n = 0; for (const c of this.chunks.values()) if (c.state === 'ready') n++; return n; }

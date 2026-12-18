@@ -1,7 +1,7 @@
 // LIVE checks against real map servers (OpenStreetMap via Overpass, Photon,
 // terrain tiles). Needs open internet, so it runs in CI or on a developer
 // machine, not in a sandbox. It drives the real UI: search, pin, Spawn Here.
-// Usage: node tests/live.mjs [quick|rest|all]   (after `npm run build`)
+// Usage: node tests/live.mjs [all|quick|rest|probes|<place id>]   (after `npm run build`)
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
@@ -21,7 +21,8 @@ const PLACES = [
   { id: 'saopaulo', q: 'Avenida Paulista, São Paulo', cc: 'BR', side: 'Right', set: 'rest' },
   { id: 'rural', q: '46.26400, 102.77500', cc: 'MN', side: 'Right', set: 'rest', note: 'rural Mongolia: sparse data', sparse: true },
   { id: 'ocean', q: '35.00000, -40.00000', cc: '', side: '', set: 'rest', note: 'mid-Atlantic: must say no road', expectNone: true },
-].filter((p) => SET === 'all' || p.set === SET);
+].filter((p) => SET === 'all' || p.set === SET || p.id === SET);
+const PROBE = SET === 'all' || SET === 'quick' || SET === 'probes';
 
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 2000));
@@ -29,6 +30,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const reportPath = `${out}/report.json`;
 const report = existsSync(reportPath) && SET === 'rest' ? JSON.parse(readFileSync(reportPath, 'utf8')) : { startedAt: new Date().toISOString(), probes: null, places: [] };
+if (!PROBE && !report.probes) report.probes = [];
 const save = () => writeFileSync(reportPath, JSON.stringify(report, null, 1));
 
 function watch(page) {
@@ -60,11 +62,13 @@ try {
       const q = '[out:json][timeout:40][bbox:52.371500,4.891000,52.375000,4.897000];(way[highway];way[building];);out body;>;out skel qt;';
       const mirrors = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass.osm.jp/api/interpreter'];
       const res = [];
-      for (const m of mirrors) res.push(await timed(m, async () => { const ctl = new AbortController(); setTimeout(() => ctl.abort(), 30000); const r = await fetch(m, { method: 'POST', body: new URLSearchParams({ data: q }), signal: ctl.signal }); const t = await r.text(); let n = -1, remark; try { const j = JSON.parse(t); n = j.elements.length; remark = j.remark; } catch {} return { status: r.status, bytes: t.length, elements: n, remark }; }));
+      for (const m of mirrors) res.push(await timed(m, async () => { const ctl = new AbortController(); setTimeout(() => ctl.abort(), 30000); const r = await fetch(m, { method: 'POST', body: new URLSearchParams({ data: q }), signal: ctl.signal }); const t = await r.text(); let n = -1, remark; try { const j = JSON.parse(t); n = j.elements.length; remark = j.remark; } catch {} return { status: r.status, bytes: t.length, elements: n, remark, head: n < 0 ? t.replace(/\s+/g, ' ').slice(0, 220) : undefined }; }));
       res.push(await timed('photon search', async () => { const r = await fetch('https://photon.komoot.io/api/?q=Amsterdam&limit=1'); const j = await r.json(); return { status: r.status, first: j.features?.[0]?.properties?.name }; }));
       res.push(await timed('photon reverse', async () => { const r = await fetch('https://photon.komoot.io/reverse?lat=52.3731&lon=4.8926'); const j = await r.json(); return { status: r.status, cc: j.features?.[0]?.properties?.countrycode }; }));
       res.push(await timed('terrain tile', async () => { const r = await fetch('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/8414/5384.png'); return { status: r.status, bytes: (await r.arrayBuffer()).byteLength }; }));
       res.push(await timed('openfreemap style', async () => { const r = await fetch('https://tiles.openfreemap.org/styles/liberty'); return { status: r.status, bytes: (await r.text()).length }; }));
+      res.push(await timed('openfreemap tilejson', async () => { const r = await fetch('https://tiles.openfreemap.org/planet'); const j = await r.json(); window.__tpl = j.tiles[0]; return { status: r.status, first: j.tiles[0] }; }));
+      for (const [x, y] of [[8414, 5384], [8187, 5448], [14552, 6451]]) res.push(await timed(`openfreemap tile 14/${x}/${y}`, async () => { const r = await fetch(window.__tpl.replace('{z}', 14).replace('{x}', x).replace('{y}', y)); return { status: r.status, bytes: (await r.arrayBuffer()).byteLength }; }));
       return res;
     });
     save(); await ctx.close();
@@ -92,12 +96,12 @@ try {
       // Wait for a verdict on the pin: ready, no road, or an error (retry twice like a patient visitor).
       const t1 = Date.now();
       let verdict = '';
-      for (let attempt = 0; attempt < 3; attempt++) {
-        await page.waitForSelector('.panel .status.ok, .panel .status.err', { timeout: 150000 });
+      for (let attempt = 0; attempt < 2; attempt++) {
+        await page.waitForSelector('.panel .status.ok, .panel .status.err', { timeout: 110000 });
         verdict = (await page.locator('.panel .status').innerText()).trim();
         if (!/couldn’t load|offline/i.test(verdict)) break;
         R.retries = attempt + 1; R.lastLoadError = verdict;
-        if (attempt < 2) { await sleep(3000); await page.click('text=Retry'); await sleep(300); }
+        if (attempt < 1) { await sleep(3000); await page.click('text=Retry'); await sleep(300); }
       }
       R.timings.readyMs = Date.now() - t1;
       R.verdict = verdict;
@@ -144,6 +148,8 @@ try {
       while (Date.now() - t3 < 75000 && (st.world.pending > 0 || st.world.ready + st.world.failed < st.world.chunks)) { await sleep(1000); st = await state(page); }
       R.timings.neighbourhoodMs = Date.now() - t3;
       R.afterLoad = st;
+      R.terrain = await page.evaluate(() => window.__cs.session.world.diagnose());
+      console.log(`  [${place.id}] terrain`, JSON.stringify(R.terrain));
       check('neighbourhood streams in', st.world.ready >= 4 && st.world.failed === 0, `${st.world.ready}/${st.world.chunks} tiles ready, ${st.world.failed} failed, ${st.world.fetch.requests} requests, ${(st.world.fetch.bytes / 1e6).toFixed(1)} MB, avg build ${Math.round(st.world.avgBuildMs)} ms`);
       check('has real geometry', st.world.segs > 20 && (place.sparse || st.world.walls > 50), `${st.world.segs} road pieces, ${st.world.walls} walls, ${st.world.graphNodes} junction nodes`);
       await page.keyboard.press('KeyR'); await sleep(800);
