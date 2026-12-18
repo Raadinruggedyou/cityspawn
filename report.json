@@ -1,0 +1,1169 @@
+{
+ "startedAt": "2026-12-18T15:38:24.528Z",
+ "probes": [
+  {
+   "name": "https://overpass-api.de/api/interpreter",
+   "ms": 30001,
+   "error": "AbortError: signal is aborted without reason"
+  },
+  {
+   "name": "https://overpass.private.coffee/api/interpreter",
+   "ms": 861,
+   "status": 200,
+   "bytes": 634,
+   "elements": -1
+  },
+  {
+   "name": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+   "ms": 1001,
+   "status": 504,
+   "bytes": 562,
+   "elements": -1
+  },
+  {
+   "name": "https://overpass.openstreetmap.fr/api/interpreter",
+   "ms": 535,
+   "error": "TypeError: Failed to fetch"
+  },
+  {
+   "name": "https://overpass.osm.jp/api/interpreter",
+   "ms": 1123,
+   "error": "TypeError: Failed to fetch"
+  },
+  {
+   "name": "photon search",
+   "ms": 473,
+   "status": 200,
+   "first": "Amsterdam"
+  },
+  {
+   "name": "photon reverse",
+   "ms": 133,
+   "status": 200,
+   "cc": "NL"
+  },
+  {
+   "name": "terrain tile",
+   "ms": 877,
+   "status": 200,
+   "bytes": 55135
+  },
+  {
+   "name": "openfreemap style",
+   "ms": 92,
+   "status": 200,
+   "bytes": 43311
+  }
+ ],
+ "places": [
+  {
+   "id": "washington",
+   "query": "Dupont Circle, Washington",
+   "note": "",
+   "checks": {
+    "search returns a result": {
+     "pass": true,
+     "info": "Dupont Circle Dupont Circle, Washington, District of Columbia, United States US"
+    },
+    "pin resolves to a drivable road": {
+     "pass": false,
+     "info": "Map data couldn’t load (map servers are not answering). The free public map servers get busy; Retry usually works. in 87.2 s, after 3 retry"
+    }
+   },
+   "timings": {
+    "searchMs": 844,
+    "readyMs": 87187
+   },
+   "net": {
+    "photon.komoot.io": {
+     "n": 1,
+     "fail": 0,
+     "status": {
+      "200": 1
+     },
+     "ms": 404.777,
+     "maxMs": 405
+    },
+    "tiles.openfreemap.org": {
+     "n": 64,
+     "fail": 18,
+     "status": {
+      "200": 64
+     },
+     "ms": 1613.804,
+     "maxMs": 50,
+     "errors": {
+      "net::ERR_ABORTED": 18
+     }
+    },
+    "overpass-api.de": {
+     "n": 2,
+     "fail": 2,
+     "status": {
+      "502": 2
+     },
+     "ms": 249.727,
+     "maxMs": 125,
+     "errors": {
+      "net::ERR_ABORTED": 2
+     }
+    },
+    "overpass.private.coffee": {
+     "n": 4,
+     "fail": 2,
+     "status": {
+      "200": 4
+     },
+     "ms": 4972.743,
+     "maxMs": 4296,
+     "errors": {
+      "net::ERR_ABORTED": 2
+     }
+    },
+    "maps.mail.ru": {
+     "n": 6,
+     "fail": 0,
+     "status": {
+      "200": 1,
+      "504": 5
+     },
+     "ms": 36924.75,
+     "maxMs": 23703
+    },
+    "s3.amazonaws.com": {
+     "n": 2,
+     "fail": 0,
+     "status": {
+      "200": 2
+     },
+     "ms": 319.02,
+     "maxMs": 199
+    }
+   },
+   "errors": [],
+   "firstResult": "Dupont Circle Dupont Circle, Washington, District of Columbia, United States US",
+   "retries": 3,
+   "lastLoadError": "Map data couldn’t load (map servers are not answering). The free public map servers get busy; Retry usually works.",
+   "verdict": "Map data couldn’t load (map servers are not answering). The free public map servers get busy; Retry usually works.",
+   "panel": "Street | — | Country | US | Local time | ≈ 10:32 (solar) | Driving side | Right | Vehicle | Starter Coupe | Starting direction | — | Environment | Generated from OpenStreetMap · reconstructed scenery",
+   "atReady": {
+    "mode": "explore",
+    "fps": 60,
+    "status": "Could not load map data for this spot.",
+    "country": "US",
+    "units": "mph",
+    "drivesLeft": false,
+    "style": "us",
+    "car": null,
+    "hud": null,
+    "world": {
+     "chunks": 10,
+     "ready": 1,
+     "failed": 1,
+     "pending": 7,
+     "walls": 5974,
+     "segs": 2800,
+     "graphNodes": 450,
+     "fetch": {
+      "requests": 18,
+      "bytes": 1450350,
+      "cacheHits": 0,
+      "failures": 14
+     },
+     "avgBuildMs": 199.60000000000582
+    },
+    "spawn": null,
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 4,
+      "lastMs": 0,
+      "lastError": "map server busy, 502"
+     },
+     {
+      "ok": 1,
+      "fails": 1,
+      "lastMs": 4934,
+      "lastError": "map server sent an unreadable reply"
+     },
+     {
+      "ok": 1,
+      "fails": 4,
+      "lastMs": 11359,
+      "lastError": "map server busy, 504"
+     }
+    ],
+    "heapMB": 34
+   }
+  },
+  {
+   "id": "london",
+   "query": "Piccadilly Circus, London",
+   "note": "",
+   "checks": {
+    "search returns a result": {
+     "pass": true,
+     "info": "Piccadilly Circus Covent Garden, London, England, United Kingdom GB"
+    },
+    "pin resolves to a drivable road": {
+     "pass": true,
+     "info": "Ready to drive. in 16.7 s"
+    },
+    "country detected": {
+     "pass": true,
+     "info": "GB (expected GB)"
+    },
+    "driving side": {
+     "pass": true,
+     "info": "Left"
+    },
+    "car spawns on a road at rest": {
+     "pass": true,
+     "info": "Coventry Street, height 19.8 m"
+    },
+    "accelerates and moves under keyboard control": {
+     "pass": true,
+     "info": "26.1 km/h, moved 9 m"
+    },
+    "neighbourhood streams in": {
+     "pass": false,
+     "info": "6/13 tiles ready, 4 failed, 49 requests, 3.1 MB, avg build 109 ms"
+    },
+    "has real geometry": {
+     "pass": true,
+     "info": "9673 road pieces, 22925 walls, 1668 junction nodes"
+    },
+    "R recovers onto a road": {
+     "pass": true,
+     "info": "Coventry Street"
+    },
+    "no script errors": {
+     "pass": true,
+     "info": ""
+    }
+   },
+   "timings": {
+    "searchMs": 1339,
+    "readyMs": 16705,
+    "spawnMs": 699,
+    "neighbourhoodMs": 75408
+   },
+   "net": {
+    "photon.komoot.io": {
+     "n": 1,
+     "fail": 0,
+     "status": {
+      "200": 1
+     },
+     "ms": 655.965,
+     "maxMs": 656
+    },
+    "tiles.openfreemap.org": {
+     "n": 64,
+     "fail": 22,
+     "status": {
+      "200": 64
+     },
+     "ms": 2479.908000000001,
+     "maxMs": 91,
+     "errors": {
+      "net::ERR_ABORTED": 22
+     }
+    },
+    "overpass-api.de": {
+     "n": 11,
+     "fail": 3,
+     "status": {
+      "429": 2,
+      "502": 9
+     },
+     "ms": 1678.7439999999997,
+     "maxMs": 397,
+     "errors": {
+      "net::ERR_ABORTED": 3
+     }
+    },
+    "overpass.private.coffee": {
+     "n": 16,
+     "fail": 0,
+     "status": {
+      "200": 16
+     },
+     "ms": 5410.481,
+     "maxMs": 2623
+    },
+    "maps.mail.ru": {
+     "n": 16,
+     "fail": 2,
+     "status": {
+      "200": 5,
+      "504": 11
+     },
+     "ms": 76685.588,
+     "maxMs": 18174,
+     "errors": {
+      "net::ERR_ABORTED": 2
+     }
+    },
+    "s3.amazonaws.com": {
+     "n": 3,
+     "fail": 0,
+     "status": {
+      "200": 3
+     },
+     "ms": 530.512,
+     "maxMs": 210
+    }
+   },
+   "errors": [],
+   "firstResult": "Piccadilly Circus Covent Garden, London, England, United Kingdom GB",
+   "verdict": "Ready to drive.",
+   "panel": "Street | Coventry Street | Country | GB | Local time | ≈ 15:40 (solar) | Driving side | Left | Vehicle | Starter Coupe | Starting direction | East ↑ | Environment | Generated from OpenStreetMap · reconstructed scenery",
+   "atReady": {
+    "mode": "explore",
+    "fps": 54,
+    "status": "Ready to drive.",
+    "country": "GB",
+    "units": "mph",
+    "drivesLeft": true,
+    "style": "uk",
+    "car": null,
+    "hud": null,
+    "world": {
+     "chunks": 13,
+     "ready": 2,
+     "failed": 2,
+     "pending": 9,
+     "walls": 6330,
+     "segs": 3440,
+     "graphNodes": 554,
+     "fetch": {
+      "requests": 22,
+      "bytes": 870890,
+      "cacheHits": 0,
+      "failures": 18
+     },
+     "avgBuildMs": 89.10000000002037
+    },
+    "spawn": {
+     "street": "Coventry Street",
+     "distance": 11,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 6,
+      "lastMs": 0,
+      "lastError": "map server busy, 502"
+     },
+     {
+      "ok": 1,
+      "fails": 3,
+      "lastMs": 3181,
+      "lastError": "map server sent an unreadable reply"
+     },
+     {
+      "ok": 1,
+      "fails": 0,
+      "lastMs": 12492,
+      "lastError": "map server busy, 504"
+     }
+    ],
+    "heapMB": 45
+   },
+   "afterLoad": {
+    "mode": "drive",
+    "fps": 10,
+    "status": "Ready to drive.",
+    "country": "GB",
+    "units": "mph",
+    "drivesLeft": true,
+    "style": "uk",
+    "car": {
+     "x": 97.5,
+     "z": -6.5,
+     "y": 19.4,
+     "kmh": 20.2,
+     "airborne": false
+    },
+    "hud": {
+     "street": "Off road",
+     "place": "Piccadilly Circus, Covent Garden, London, England, United Kingdom",
+     "speed": 12.566042052138938,
+     "units": "mph",
+     "gear": "1",
+     "rpm": 2022.1262681357396,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": false
+    },
+    "world": {
+     "chunks": 13,
+     "ready": 6,
+     "failed": 4,
+     "pending": 3,
+     "walls": 22925,
+     "segs": 9673,
+     "graphNodes": 1668,
+     "fetch": {
+      "requests": 49,
+      "bytes": 3070381,
+      "cacheHits": 0,
+      "failures": 41
+     },
+     "avgBuildMs": 109.08333333334303
+    },
+    "spawn": {
+     "street": "Coventry Street",
+     "distance": 11,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 13,
+      "lastMs": 0,
+      "lastError": "map server busy, 429"
+     },
+     {
+      "ok": 1,
+      "fails": 11,
+      "lastMs": 3181,
+      "lastError": "map server sent an unreadable reply"
+     },
+     {
+      "ok": 5,
+      "fails": 5,
+      "lastMs": 11759,
+      "lastError": "map server busy, 504"
+     }
+    ],
+    "heapMB": 55
+   },
+   "final": {
+    "mode": "drive",
+    "fps": 11,
+    "status": "Ready to drive.",
+    "country": "GB",
+    "units": "mph",
+    "drivesLeft": true,
+    "style": "uk",
+    "car": {
+     "x": 46.4,
+     "z": 1.7,
+     "y": 19.6,
+     "kmh": 0,
+     "airborne": false
+    },
+    "hud": {
+     "street": "Coventry Street",
+     "place": "Piccadilly Circus, Covent Garden, London, England, United Kingdom",
+     "speed": 0,
+     "units": "mph",
+     "gear": "1",
+     "rpm": 850,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": true
+    },
+    "world": {
+     "chunks": 13,
+     "ready": 6,
+     "failed": 5,
+     "pending": 2,
+     "walls": 22925,
+     "segs": 9673,
+     "graphNodes": 1668,
+     "fetch": {
+      "requests": 50,
+      "bytes": 3070381,
+      "cacheHits": 0,
+      "failures": 42
+     },
+     "avgBuildMs": 109.08333333334303
+    },
+    "spawn": {
+     "street": "Coventry Street",
+     "distance": 11,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 14,
+      "lastMs": 0,
+      "lastError": "map server timed out"
+     },
+     {
+      "ok": 1,
+      "fails": 11,
+      "lastMs": 3181,
+      "lastError": "map server sent an unreadable reply"
+     },
+     {
+      "ok": 5,
+      "fails": 5,
+      "lastMs": 11759,
+      "lastError": "map server busy, 504"
+     }
+    ],
+    "heapMB": 46
+   }
+  },
+  {
+   "id": "tokyo",
+   "query": "35.65950, 139.70050",
+   "note": "Shibuya, by coordinates",
+   "checks": {
+    "search returns a result": {
+     "pass": true,
+     "info": "35.65950, 139.70050 Coordinates"
+    },
+    "pin resolves to a drivable road": {
+     "pass": true,
+     "info": "Ready to drive. in 63.7 s"
+    },
+    "country detected": {
+     "pass": true,
+     "info": "JP (expected JP)"
+    },
+    "driving side": {
+     "pass": true,
+     "info": "Left"
+    },
+    "car spawns on a road at rest": {
+     "pass": true,
+     "info": "渋谷センター街, height 0 m"
+    },
+    "accelerates and moves under keyboard control": {
+     "pass": true,
+     "info": "26.4 km/h, moved 8 m"
+    },
+    "neighbourhood streams in": {
+     "pass": false,
+     "info": "6/9 tiles ready, 3 failed, 35 requests, 3.1 MB, avg build 119 ms"
+    },
+    "has real geometry": {
+     "pass": true,
+     "info": "16082 road pieces, 23987 walls, 2087 junction nodes"
+    },
+    "R recovers onto a road": {
+     "pass": true,
+     "info": "旧大山街道"
+    },
+    "no script errors": {
+     "pass": true,
+     "info": ""
+    }
+   },
+   "timings": {
+    "searchMs": 317,
+    "readyMs": 63740,
+    "spawnMs": 1636,
+    "neighbourhoodMs": 67504
+   },
+   "net": {
+    "tiles.openfreemap.org": {
+     "n": 59,
+     "fail": 14,
+     "status": {
+      "200": 59
+     },
+     "ms": 2083.5290000000005,
+     "maxMs": 70,
+     "errors": {
+      "net::ERR_ABORTED": 14
+     }
+    },
+    "photon.komoot.io": {
+     "n": 1,
+     "fail": 0,
+     "status": {
+      "200": 1
+     },
+     "ms": 423.092,
+     "maxMs": 423
+    },
+    "overpass-api.de": {
+     "n": 3,
+     "fail": 7,
+     "status": {
+      "429": 3
+     },
+     "ms": 426.448,
+     "maxMs": 142,
+     "errors": {
+      "net::ERR_ABORTED": 7
+     }
+    },
+    "overpass.private.coffee": {
+     "n": 10,
+     "fail": 0,
+     "status": {
+      "200": 10
+     },
+     "ms": 1721.656,
+     "maxMs": 407
+    },
+    "maps.mail.ru": {
+     "n": 13,
+     "fail": 2,
+     "status": {
+      "200": 6,
+      "504": 7
+     },
+     "ms": 61498.881,
+     "maxMs": 11867,
+     "errors": {
+      "net::ERR_ABORTED": 2
+     }
+    },
+    "s3.amazonaws.com": {
+     "n": 4,
+     "fail": 0,
+     "status": {
+      "200": 4
+     },
+     "ms": 624.522,
+     "maxMs": 218
+    }
+   },
+   "errors": [],
+   "firstResult": "35.65950, 139.70050 Coordinates",
+   "verdict": "Ready to drive.",
+   "panel": "Street | 道玄坂 | Country | JP | Local time | ≈ 01:02 (solar) | Driving side | Left | Vehicle | Starter Coupe | Starting direction | East ↑ | Environment | Generated from OpenStreetMap · reconstructed scenery",
+   "atReady": {
+    "mode": "explore",
+    "fps": 50,
+    "status": "Ready to drive.",
+    "country": "JP",
+    "units": "kmh",
+    "drivesLeft": true,
+    "style": "japan",
+    "car": null,
+    "hud": null,
+    "world": {
+     "chunks": 9,
+     "ready": 2,
+     "failed": 2,
+     "pending": 5,
+     "walls": 8720,
+     "segs": 5724,
+     "graphNodes": 775,
+     "fetch": {
+      "requests": 24,
+      "bytes": 1168697,
+      "cacheHits": 0,
+      "failures": 18
+     },
+     "avgBuildMs": 114.09999999997672
+    },
+    "spawn": {
+     "street": "道玄坂",
+     "distance": 1,
+     "canFlip": true
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 7,
+      "lastMs": 0,
+      "lastError": "map server timed out"
+     },
+     {
+      "ok": 0,
+      "fails": 7,
+      "lastMs": 0,
+      "lastError": "map server sent an unreadable reply"
+     },
+     {
+      "ok": 2,
+      "fails": 0,
+      "lastMs": 8302,
+      "lastError": "map server timed out"
+     }
+    ],
+    "heapMB": 40
+   },
+   "afterLoad": {
+    "mode": "drive",
+    "fps": 10,
+    "status": "Ready to drive.",
+    "country": "JP",
+    "units": "kmh",
+    "drivesLeft": true,
+    "style": "japan",
+    "car": {
+     "x": 61.7,
+     "z": 8.7,
+     "y": 0,
+     "kmh": 21.6,
+     "airborne": false
+    },
+    "hud": {
+     "street": "旧大山街道",
+     "place": "35.65950, 139.70050, Coordinates",
+     "speed": 21.588271939267788,
+     "units": "kmh",
+     "gear": "1",
+     "rpm": 2159.857651280017,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": true
+    },
+    "world": {
+     "chunks": 9,
+     "ready": 6,
+     "failed": 3,
+     "pending": 0,
+     "walls": 23987,
+     "segs": 16082,
+     "graphNodes": 2087,
+     "fetch": {
+      "requests": 35,
+      "bytes": 3073419,
+      "cacheHits": 0,
+      "failures": 27
+     },
+     "avgBuildMs": 118.94999999999224
+    },
+    "spawn": {
+     "street": "道玄坂",
+     "distance": 1,
+     "canFlip": true
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 10,
+      "lastMs": 0,
+      "lastError": "map server timed out"
+     },
+     {
+      "ok": 0,
+      "fails": 10,
+      "lastMs": 0,
+      "lastError": "map server sent an unreadable reply"
+     },
+     {
+      "ok": 6,
+      "fails": 1,
+      "lastMs": 12199,
+      "lastError": "map server busy, 504"
+     }
+    ],
+    "heapMB": 48
+   },
+   "final": {
+    "mode": "drive",
+    "fps": 11,
+    "status": "Ready to drive.",
+    "country": "JP",
+    "units": "kmh",
+    "drivesLeft": true,
+    "style": "japan",
+    "car": {
+     "x": 55.3,
+     "z": 4.1,
+     "y": 0,
+     "kmh": 0,
+     "airborne": false
+    },
+    "hud": {
+     "street": "旧大山街道",
+     "place": "35.65950, 139.70050, Coordinates",
+     "speed": 0,
+     "units": "kmh",
+     "gear": "1",
+     "rpm": 850,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": true
+    },
+    "world": {
+     "chunks": 9,
+     "ready": 6,
+     "failed": 3,
+     "pending": 0,
+     "walls": 23987,
+     "segs": 16082,
+     "graphNodes": 2087,
+     "fetch": {
+      "requests": 35,
+      "bytes": 3073419,
+      "cacheHits": 0,
+      "failures": 27
+     },
+     "avgBuildMs": 118.94999999999224
+    },
+    "spawn": {
+     "street": "道玄坂",
+     "distance": 1,
+     "canFlip": true
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 10,
+      "lastMs": 0,
+      "lastError": "map server timed out"
+     },
+     {
+      "ok": 0,
+      "fails": 10,
+      "lastMs": 0,
+      "lastError": "map server sent an unreadable reply"
+     },
+     {
+      "ok": 6,
+      "fails": 1,
+      "lastMs": 12199,
+      "lastError": "map server busy, 504"
+     }
+    ],
+    "heapMB": 48
+   }
+  },
+  {
+   "id": "monaco",
+   "query": "Casino de Monte-Carlo",
+   "note": "",
+   "checks": {
+    "search returns a result": {
+     "pass": true,
+     "info": "Monte-Carlo Casino and Opera House Casino Square, Monaco City, Monaco, Monaco MC"
+    },
+    "pin resolves to a drivable road": {
+     "pass": true,
+     "info": "Ready to drive. in 65.8 s"
+    },
+    "country detected": {
+     "pass": true,
+     "info": "MC (expected MC)"
+    },
+    "driving side": {
+     "pass": true,
+     "info": "Right"
+    },
+    "car spawns on a road at rest": {
+     "pass": true,
+     "info": "Unnamed road, height 51.7 m"
+    },
+    "accelerates and moves under keyboard control": {
+     "pass": true,
+     "info": "26 km/h, moved 9 m"
+    },
+    "neighbourhood streams in": {
+     "pass": false,
+     "info": "7/11 tiles ready, 1 failed, 32 requests, 1.5 MB, avg build 55 ms"
+    },
+    "has real geometry": {
+     "pass": true,
+     "info": "8957 road pieces, 10063 walls, 1887 junction nodes"
+    },
+    "R recovers onto a road": {
+     "pass": false,
+     "info": "Avenue des Spélugues"
+    },
+    "no script errors": {
+     "pass": true,
+     "info": ""
+    }
+   },
+   "timings": {
+    "searchMs": 841,
+    "readyMs": 65761,
+    "spawnMs": 980,
+    "neighbourhoodMs": 75075
+   },
+   "net": {
+    "photon.komoot.io": {
+     "n": 1,
+     "fail": 0,
+     "status": {
+      "200": 1
+     },
+     "ms": 436.647,
+     "maxMs": 437
+    },
+    "tiles.openfreemap.org": {
+     "n": 69,
+     "fail": 10,
+     "status": {
+      "200": 69
+     },
+     "ms": 1444.5919999999999,
+     "maxMs": 62,
+     "errors": {
+      "net::ERR_ABORTED": 10
+     }
+    },
+    "overpass-api.de": {
+     "n": 0,
+     "fail": 9,
+     "status": {},
+     "ms": 0,
+     "maxMs": 0,
+     "errors": {
+      "net::ERR_ABORTED": 7,
+      "net::ERR_CONNECTION_TIMED_OUT": 2
+     }
+    },
+    "overpass.private.coffee": {
+     "n": 9,
+     "fail": 0,
+     "status": {
+      "200": 9
+     },
+     "ms": 4512.317,
+     "maxMs": 2995
+    },
+    "maps.mail.ru": {
+     "n": 14,
+     "fail": 0,
+     "status": {
+      "200": 6,
+      "504": 8
+     },
+     "ms": 91654.17,
+     "maxMs": 18387
+    },
+    "s3.amazonaws.com": {
+     "n": 4,
+     "fail": 0,
+     "status": {
+      "200": 4
+     },
+     "ms": 660.327,
+     "maxMs": 174
+    }
+   },
+   "errors": [],
+   "firstResult": "Monte-Carlo Casino and Opera House Casino Square, Monaco City, Monaco, Monaco MC",
+   "verdict": "Ready to drive.",
+   "panel": "Street | — | Country | MC | Local time | ≈ 16:16 (solar) | Driving side | Right | Vehicle | Starter Coupe | Starting direction | North ↑ | Environment | Generated from OpenStreetMap · reconstructed scenery",
+   "atReady": {
+    "mode": "explore",
+    "fps": 60,
+    "status": "Ready to drive.",
+    "country": "MC",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "mediterranean",
+    "car": null,
+    "hud": null,
+    "world": {
+     "chunks": 11,
+     "ready": 3,
+     "failed": 1,
+     "pending": 7,
+     "walls": 3432,
+     "segs": 5161,
+     "graphNodes": 1157,
+     "fetch": {
+      "requests": 14,
+      "bytes": 716754,
+      "cacheHits": 0,
+      "failures": 9
+     },
+     "avgBuildMs": 67.8666666666589
+    },
+    "spawn": {
+     "street": "",
+     "distance": 28,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 3,
+      "lastMs": 0,
+      "lastError": "map server timed out"
+     },
+     {
+      "ok": 0,
+      "fails": 3,
+      "lastMs": 0,
+      "lastError": "map server sent an unreadable reply"
+     },
+     {
+      "ok": 3,
+      "fails": 1,
+      "lastMs": 12449,
+      "lastError": "map server busy, 504"
+     }
+    ],
+    "heapMB": 33
+   },
+   "afterLoad": {
+    "mode": "drive",
+    "fps": 10,
+    "status": "Ready to drive.",
+    "country": "MC",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "mediterranean",
+    "car": {
+     "x": -41.8,
+     "z": -80.4,
+     "y": 47.6,
+     "kmh": 0,
+     "airborne": false
+    },
+    "hud": {
+     "street": "Avenue des Spélugues",
+     "place": "Monte-Carlo Casino and Opera House, Casino Square, Monaco City, Monaco, Monaco",
+     "speed": 0,
+     "units": "kmh",
+     "gear": "1",
+     "rpm": 850.0000000000002,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": true
+    },
+    "world": {
+     "chunks": 11,
+     "ready": 7,
+     "failed": 1,
+     "pending": 3,
+     "walls": 10063,
+     "segs": 8957,
+     "graphNodes": 1887,
+     "fetch": {
+      "requests": 32,
+      "bytes": 1549279,
+      "cacheHits": 0,
+      "failures": 23
+     },
+     "avgBuildMs": 54.65714285713953
+    },
+    "spawn": {
+     "street": "",
+     "distance": 28,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 7,
+      "lastMs": 0,
+      "lastError": "map server unreachable"
+     },
+     {
+      "ok": 1,
+      "fails": 5,
+      "lastMs": 2998,
+      "lastError": "map server sent an unreadable reply"
+     },
+     {
+      "ok": 6,
+      "fails": 3,
+      "lastMs": 17072,
+      "lastError": "map server busy, 504"
+     }
+    ],
+    "heapMB": 36
+   },
+   "final": {
+    "mode": "drive",
+    "fps": 12,
+    "status": "Ready to drive.",
+    "country": "MC",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "mediterranean",
+    "car": {
+     "x": -42.8,
+     "z": -79.6,
+     "y": 47.7,
+     "kmh": 0.8,
+     "airborne": false
+    },
+    "hud": {
+     "street": "Avenue des Spélugues",
+     "place": "Monte-Carlo Casino and Opera House, Casino Square, Monaco City, Monaco, Monaco",
+     "speed": 0.7756441978585371,
+     "units": "kmh",
+     "gear": "1",
+     "rpm": 850,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": true
+    },
+    "world": {
+     "chunks": 11,
+     "ready": 7,
+     "failed": 3,
+     "pending": 1,
+     "walls": 10063,
+     "segs": 8957,
+     "graphNodes": 1887,
+     "fetch": {
+      "requests": 33,
+      "bytes": 1549279,
+      "cacheHits": 0,
+      "failures": 25
+     },
+     "avgBuildMs": 54.65714285713953
+    },
+    "spawn": {
+     "street": "",
+     "distance": 28,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 9,
+      "lastMs": 0,
+      "lastError": "map server timed out"
+     },
+     {
+      "ok": 1,
+      "fails": 5,
+      "lastMs": 2998,
+      "lastError": "map server sent an unreadable reply"
+     },
+     {
+      "ok": 6,
+      "fails": 3,
+      "lastMs": 17072,
+      "lastError": "map server busy, 504"
+     }
+    ],
+    "heapMB": 36
+   }
+  }
+ ]
+}
