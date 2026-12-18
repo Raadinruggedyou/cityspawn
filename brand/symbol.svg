@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CitySpawn">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8AD8FF"/><stop offset=".55" stop-color="#8496FF"/><stop offset="1" stop-color="#B9A3FF"/></linearGradient>
+    <radialGradient id="h" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
+    <path d="M6 16V8a2 2 0 0 1 2-2h8M48 6h8a2 2 0 0 1 2 2v8M58 48v8a2 2 0 0 1-2 2h-8M16 58H8a2 2 0 0 1-2-2v-8"/>
+  </g>
+  <circle cx="32" cy="32" r="18" fill="url(#g)"/>
+  <circle cx="32" cy="32" r="12.5" fill="#0B203D" opacity=".35"/>
+  <path d="M14.5 33c5-3 12-4 17.5-4s12.5 1 17.5 4M32 36v13" stroke="url(#g)" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="32" cy="32" r="18" fill="url(#h)"/>
+  <path d="M32 24.5l5.2 11.2-5.2-2.6-5.2 2.6z" fill="#fff"/>
+</svg>
