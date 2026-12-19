@@ -1,0 +1,1248 @@
+{
+ "startedAt": "2026-12-19T05:14:53.812Z",
+ "probes": [],
+ "places": [
+  {
+   "id": "paris",
+   "query": "Arc de Triomphe, Paris",
+   "note": "",
+   "checks": {
+    "search returns a result": {
+     "pass": true,
+     "info": "Arc de Triomphe Tunnel de l'Étoile, Paris, Paris, Île-de-France, France FR"
+    },
+    "pin resolves to a drivable road": {
+     "pass": true,
+     "info": "Ready to drive. in 2.2 s"
+    },
+    "country detected": {
+     "pass": true,
+     "info": "FR (expected FR)"
+    },
+    "driving side": {
+     "pass": true,
+     "info": "Right"
+    },
+    "car spawns on a road at rest": {
+     "pass": true,
+     "info": "Place Charles de Gaulle, height 63.9 m"
+    },
+    "accelerates and moves under keyboard control": {
+     "pass": true,
+     "info": "top 63.3 km/h, moved 38 m in 38 s (the page reported about 1 fps)"
+    },
+    "neighbourhood streams in": {
+     "pass": true,
+     "info": "13/13 tiles ready, 0 failed, 1 requests, 0.6 MB, avg build 60 ms"
+    },
+    "has real geometry": {
+     "pass": true,
+     "info": "16800 road pieces, 43816 walls, 1074 junction nodes"
+    },
+    "R recovers onto a road": {
+     "pass": true,
+     "info": "Avenue d'Iéna"
+    },
+    "no script errors": {
+     "pass": true,
+     "info": ""
+    }
+   },
+   "timings": {
+    "searchMs": 1399,
+    "readyMs": 2194,
+    "spawnMs": 3999,
+    "neighbourhoodMs": 4
+   },
+   "net": {
+    "photon.komoot.io": {
+     "n": 1,
+     "fail": 0,
+     "status": {
+      "200": 1
+     },
+     "ms": 403.034,
+     "maxMs": 403
+    },
+    "tiles.openfreemap.org": {
+     "n": 47,
+     "fail": 8,
+     "status": {
+      "200": 47
+     },
+     "ms": 1049.574,
+     "maxMs": 265,
+     "errors": {
+      "net::ERR_ABORTED": 8
+     }
+    },
+    "s3.amazonaws.com": {
+     "n": 2,
+     "fail": 0,
+     "status": {
+      "200": 2
+     },
+     "ms": 239.387,
+     "maxMs": 121
+    }
+   },
+   "errors": [],
+   "firstResult": "Arc de Triomphe Tunnel de l'Étoile, Paris, Paris, Île-de-France, France FR",
+   "verdict": "Ready to drive.",
+   "panel": "Street | Place Charles de Gaulle | Country | FR | Local time | ≈ 05:24 (solar) | Driving side | Right | Vehicle | Starter Coupe | Starting direction | East ↑ | Environment | Generated from OpenStreetMap · reconstructed scenery",
+   "atReady": {
+    "mode": "explore",
+    "fps": 4,
+    "gpu": {
+     "calls": 96,
+     "tris": 2164,
+     "geometries": 95,
+     "textures": 5,
+     "pixelRatio": 1
+    },
+    "status": "Ready to drive.",
+    "country": "FR",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "french",
+    "car": null,
+    "hud": null,
+    "world": {
+     "chunks": 12,
+     "ready": 7,
+     "failed": 0,
+     "pending": 0,
+     "walls": 23733,
+     "segs": 9553,
+     "graphNodes": 666,
+     "fetch": {
+      "requests": 1,
+      "bytes": 580137,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 72.88571428571595
+    },
+    "spawn": {
+     "street": "Place Charles de Gaulle",
+     "distance": 67,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 1,
+     "bytes": 580137,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 70.80000000000291,
+     "parseMs": 362.90000000000146,
+     "maxParseMs": 362.90000000000146,
+     "stitched": 1,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 58
+   },
+   "driveTrace": [
+    [
+     3,
+     -20.8,
+     64.1,
+     0,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     411,
+     -20.8,
+     64.1,
+     0,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     818,
+     -20.8,
+     64.1,
+     0,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     1223,
+     -20.8,
+     64.1,
+     1.4,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     1627,
+     -20.8,
+     64.1,
+     1.4,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     2033,
+     -20.8,
+     64.1,
+     2.9,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     2440,
+     -20.8,
+     64.1,
+     2.9,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     2849,
+     -20.8,
+     64.1,
+     2.9,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     3258,
+     -20.7,
+     64.2,
+     4.3,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     3661,
+     -20.7,
+     64.2,
+     4.3,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     4075,
+     -20.6,
+     64.2,
+     5.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     4483,
+     -20.6,
+     64.2,
+     5.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     4888,
+     -20.6,
+     64.2,
+     5.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     5292,
+     -20.5,
+     64.3,
+     7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     5698,
+     -20.5,
+     64.3,
+     7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     6102,
+     -20.3,
+     64.3,
+     8.4,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     6509,
+     -20.3,
+     64.3,
+     8.4,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     6913,
+     -20.1,
+     64.4,
+     9.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     7318,
+     -20.1,
+     64.4,
+     9.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     7722,
+     -19.9,
+     64.4,
+     11,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     8130,
+     -19.9,
+     64.4,
+     11,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     8534,
+     -19.6,
+     64.5,
+     12.3,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     8939,
+     -19.6,
+     64.5,
+     12.3,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     9343,
+     -19.3,
+     64.6,
+     13.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     9747,
+     -19.3,
+     64.6,
+     13.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     10150,
+     -19,
+     64.7,
+     15,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     10555,
+     -19,
+     64.7,
+     15,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     10960,
+     -18.6,
+     64.8,
+     16.4,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     11370,
+     -18.6,
+     64.8,
+     16.4,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     11774,
+     -18.3,
+     64.9,
+     17.8,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     12181,
+     -18.3,
+     64.9,
+     17.8,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     12588,
+     -17.9,
+     65.1,
+     19.2,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     12995,
+     -17.9,
+     65.1,
+     19.2,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     13398,
+     -17.4,
+     65.2,
+     20.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     13804,
+     -17.4,
+     65.2,
+     20.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     14207,
+     -16.9,
+     65.3,
+     22.2,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     14610,
+     -16.9,
+     65.3,
+     22.2,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     15015,
+     -16.4,
+     65.5,
+     23.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     15421,
+     -16.4,
+     65.5,
+     23.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     15824,
+     -15.9,
+     65.7,
+     25.2,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     16228,
+     -15.9,
+     65.7,
+     25.2,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     16633,
+     -15.3,
+     65.8,
+     26.8,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     17039,
+     -15.3,
+     65.8,
+     26.8,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     17447,
+     -14.7,
+     66,
+     28.3,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     17854,
+     -14.7,
+     66,
+     28.3,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     18259,
+     -14.1,
+     66.2,
+     29.9,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     18666,
+     -14.1,
+     66.2,
+     29.9,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     19071,
+     -13.4,
+     66.4,
+     31.5,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     19475,
+     -13.4,
+     66.4,
+     31.5,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     19878,
+     -12.7,
+     66.7,
+     33.1,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     20285,
+     -12.7,
+     66.7,
+     33.1,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     20694,
+     -11.9,
+     66.9,
+     34.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     21102,
+     -11.9,
+     66.9,
+     34.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     21507,
+     -11.1,
+     67.1,
+     36.3,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     21912,
+     -11.1,
+     67.1,
+     36.3,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     22316,
+     -10.3,
+     67.4,
+     38,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     22720,
+     -10.3,
+     67.4,
+     38,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     23123,
+     -9.5,
+     67.7,
+     39.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     23530,
+     -9.5,
+     67.7,
+     39.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     23937,
+     -8.6,
+     67.9,
+     41.5,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     24341,
+     -8.6,
+     67.9,
+     41.5,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     24745,
+     -8.6,
+     67.9,
+     41.5,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     25147,
+     -7.6,
+     68.2,
+     43.2,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     25551,
+     -7.6,
+     68.2,
+     43.2,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     25959,
+     -6.6,
+     68.5,
+     45,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     26362,
+     -6.6,
+     68.5,
+     45,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     26767,
+     -5.6,
+     68.8,
+     46.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     27170,
+     -5.6,
+     68.8,
+     46.7,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     27577,
+     -4.6,
+     69.2,
+     48.4,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     27983,
+     -4.6,
+     69.2,
+     48.4,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     28389,
+     -3.5,
+     69.5,
+     50.1,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     28795,
+     -3.5,
+     69.5,
+     50.1,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     29199,
+     -2.4,
+     69.9,
+     51.8,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     29606,
+     -2.4,
+     69.9,
+     51.8,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     30009,
+     -1.2,
+     70.2,
+     53.4,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     30414,
+     -1.2,
+     70.2,
+     53.4,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     30818,
+     0,
+     70.6,
+     55,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     31221,
+     0,
+     70.6,
+     55,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     31626,
+     1.2,
+     71,
+     56.6,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     32030,
+     1.2,
+     71,
+     56.6,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     32434,
+     2.5,
+     71.4,
+     58.1,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     32837,
+     2.5,
+     71.4,
+     58.1,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     33242,
+     3.8,
+     71.8,
+     59.6,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     33650,
+     3.8,
+     71.8,
+     59.6,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     34057,
+     5.1,
+     72.2,
+     61.2,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     34465,
+     5.1,
+     72.2,
+     61.2,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     37327,
+     6.5,
+     72.6,
+     62.6,
+     1,
+     0,
+     13,
+     0
+    ],
+    [
+     37737,
+     9.3,
+     73.5,
+     63.3,
+     0,
+     0,
+     13,
+     0
+    ]
+   ],
+   "afterLoad": {
+    "mode": "drive",
+    "fps": 1,
+    "gpu": {
+     "calls": 159,
+     "tris": 181404,
+     "geometries": 233,
+     "textures": 20,
+     "pixelRatio": 0.85
+    },
+    "status": "Ready to drive.",
+    "country": "FR",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "french",
+    "car": {
+     "x": 19.4,
+     "z": 76.6,
+     "y": 63,
+     "kmh": 62.7,
+     "airborne": false
+    },
+    "hud": {
+     "street": "Off road",
+     "place": "Arc de Triomphe, Tunnel de l'Étoile, Paris, Paris, Île-de-France, France",
+     "speed": 62.716899006508896,
+     "units": "kmh",
+     "gear": "3",
+     "rpm": 2676.203589280824,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": false
+    },
+    "world": {
+     "chunks": 13,
+     "ready": 13,
+     "failed": 0,
+     "pending": 0,
+     "walls": 43816,
+     "segs": 16800,
+     "graphNodes": 1074,
+     "fetch": {
+      "requests": 1,
+      "bytes": 580137,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 59.776923076923524
+    },
+    "spawn": {
+     "street": "Place Charles de Gaulle",
+     "distance": 67,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 1,
+     "bytes": 580137,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 70.80000000000291,
+     "parseMs": 362.90000000000146,
+     "maxParseMs": 362.90000000000146,
+     "stitched": 1,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 53
+   },
+   "terrain": {
+    "pieces": 5610,
+    "slopePct": {
+     "p50": 2.3,
+     "p90": 5.4,
+     "p99": 8.5,
+     "max": 18.9
+    },
+    "buriedPct": 3.2,
+    "floatingPct": 0.1,
+    "heightRange": [
+     41,
+     78
+    ],
+    "steps": 0
+   },
+   "final": {
+    "mode": "drive",
+    "fps": 1,
+    "gpu": {
+     "calls": 143,
+     "tris": 152437,
+     "geometries": 298,
+     "textures": 21,
+     "pixelRatio": 0.85
+    },
+    "status": "Ready to drive.",
+    "country": "FR",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "french",
+    "car": {
+     "x": 7.6,
+     "z": 74,
+     "y": 63.2,
+     "kmh": 0,
+     "airborne": false
+    },
+    "hud": {
+     "street": "Avenue d'Iéna",
+     "place": "Arc de Triomphe, Tunnel de l'Étoile, Paris, Paris, Île-de-France, France",
+     "speed": 0,
+     "units": "kmh",
+     "gear": "1",
+     "rpm": 850,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": true
+    },
+    "world": {
+     "chunks": 13,
+     "ready": 13,
+     "failed": 0,
+     "pending": 0,
+     "walls": 43816,
+     "segs": 16800,
+     "graphNodes": 1074,
+     "fetch": {
+      "requests": 1,
+      "bytes": 580137,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 59.776923076923524
+    },
+    "spawn": {
+     "street": "Place Charles de Gaulle",
+     "distance": 67,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 1,
+     "bytes": 580137,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 70.80000000000291,
+     "parseMs": 362.90000000000146,
+     "maxParseMs": 362.90000000000146,
+     "stitched": 1,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 53
+   }
+  }
+ ]
+}
