@@ -45,7 +45,7 @@ let pending: { lat: number; lon: number; name: string; detail: string; cc: strin
 let driving = false, paused = false, tookControl = false, upgradeShown = false, warned30 = false;
 let hud: ReturnType<typeof buildHud> | null = null;
 let fps = { frames: 0, t: 0, value: 0 };
-(window as any).__cs = { mirrors: mirrorHealth, vector: vectorStats, get session() { return session; }, get fps() { return fps.value; }, get mode() { return mode; }, allowance, fetchStats, get paused() { return paused; } };
+(window as any).__cs = { mirrors: mirrorHealth, vector: vectorStats, get session() { return session; }, get fps() { return fps.value; }, get gpu() { const i = stage?.renderer.info; return i ? { calls: i.render.calls, tris: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, pixelRatio: +stage.pixelRatio.toFixed(2) } : null; }, get mode() { return mode; }, allowance, fetchStats, get paused() { return paused; } };
 
 function quality(): Quality {
   const p = settings.preset === 'auto' ? (matchMedia('(pointer: coarse)').matches ? 'medium' : 'high') : settings.preset;
@@ -103,8 +103,8 @@ function showContextLost() {
 let last = performance.now();
 function loop(ts: number) {
   requestAnimationFrame(loop);
-  const dt = Math.min(0.1, (ts - last) / 1000); last = ts;
-  fps.frames++; fps.t += dt; if (fps.t > 1) { fps.value = fps.frames / fps.t; fps.frames = 0; fps.t = 0; }
+  const raw = (ts - last) / 1000, dt = Math.min(0.1, raw); last = ts;
+  fps.frames++; fps.t += raw; if (fps.t > 1) { fps.value = fps.frames / fps.t; fps.frames = 0; fps.t = 0; }
   if (!stage || stage.lost) return;
   if (mode === 'landing' && landing) { landing.update(stage, dt, settings.reducedMotion); stage.render(landing.scene); }
   else if (mode === 'garage' && garage) { garage.update(stage, dt, settings.reducedMotion); garage.model?.update({ x: -garage.model.spec.wheelbase / 2, y: 0.16, z: 0, yaw: 0, pitch: 0, roll: 0 }, { steerAngle: 0, spin: 0, braking: false, mode: 'D', steer: 0, v: 0 } as any, ts / 1000); (garage as any).pivot && ((garage as any).pivot.rotation.y = 0); stage.render(garage.scene); }

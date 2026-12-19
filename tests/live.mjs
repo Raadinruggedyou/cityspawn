@@ -74,7 +74,7 @@ function watch(page) {
 }
 const state = (page) => page.evaluate(() => {
   const cs = window.__cs, s = cs.session, c = s?.car?.s;
-  return { mode: cs.mode, fps: Math.round(cs.fps), status: s?.status, country: s?.o.country, units: s?.units, drivesLeft: s?.world.region.drivesLeft, style: s?.world.region.style,
+  return { mode: cs.mode, fps: Math.round(cs.fps), gpu: cs.gpu, status: s?.status, country: s?.o.country, units: s?.units, drivesLeft: s?.world.region.drivesLeft, style: s?.world.region.style,
     car: c ? { x: +c.x.toFixed(1), z: +c.z.toFixed(1), y: +c.y.toFixed(1), kmh: +(c.v * 3.6).toFixed(1), airborne: c.airborne } : null,
     hud: c ? s.hud() : null, world: s?.world.stats, spawn: s?.spawn ? { street: s.spawn.street, distance: Math.round(s.spawn.distance), canFlip: s.spawn.canFlip } : null,
     mirrors: cs.mirrors.map((m) => ({ ok: m.ok, fails: m.fails, lastMs: m.lastMs, lastError: m.lastError })), vector: cs.vector ? { ...cs.vector } : null, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null };
@@ -93,6 +93,7 @@ try {
       const res = [];
       for (const m of mirrors) res.push(await timed(m, async () => { const ctl = new AbortController(); setTimeout(() => ctl.abort(), 30000); const r = await fetch(m, { method: 'POST', body: new URLSearchParams({ data: q }), signal: ctl.signal }); const t = await r.text(); let n = -1, remark; try { const j = JSON.parse(t); n = j.elements.length; remark = j.remark; } catch {} return { status: r.status, bytes: t.length, elements: n, remark, head: n < 0 ? t.replace(/\s+/g, ' ').slice(0, 220) : undefined }; }));
       res.push(await timed('photon search', async () => { const r = await fetch('https://photon.komoot.io/api/?q=Amsterdam&limit=1'); const j = await r.json(); return { status: r.status, first: j.features?.[0]?.properties?.name }; }));
+      for (const [label, extra] of [['photon "Hallstatt"', ''], ['photon "Hallstatt" place only', '&osm_tag=place']]) res.push(await timed(label, async () => { const r = await fetch('https://photon.komoot.io/api/?q=Hallstatt&limit=7' + extra); const j = await r.json(); return { status: r.status, features: (j.features ?? []).map((f) => ({ n: f.properties.name, k: f.properties.osm_key + ':' + f.properties.osm_value, t: f.properties.type, o: f.properties.osm_type + f.properties.osm_id, c: f.properties.countrycode, at: f.geometry.coordinates.map((v) => +v.toFixed(4)), ext: f.properties.extent })) }; }));
       res.push(await timed('photon reverse', async () => { const r = await fetch('https://photon.komoot.io/reverse?lat=52.3731&lon=4.8926'); const j = await r.json(); return { status: r.status, cc: j.features?.[0]?.properties?.countrycode }; }));
       res.push(await timed('terrain tile', async () => { const r = await fetch('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/8414/5384.png'); return { status: r.status, bytes: (await r.arrayBuffer()).byteLength }; }));
       res.push(await timed('openfreemap style', async () => { const r = await fetch('https://tiles.openfreemap.org/styles/liberty'); return { status: r.status, bytes: (await r.text()).length }; }));
@@ -166,20 +167,25 @@ try {
       // Drive forward. Software rendering can be slow, so wait for distance covered rather than wall time, and keep a trace of what happened.
       await page.keyboard.down('KeyW');
       const trace = [], tD = Date.now();
-      let s1 = s0;
+      let s1 = s0, maxKmh = 0, still = 0;
       while (Date.now() - tD < 45000) {
         s1 = await state(page);
+        const movedNow = Math.hypot(s1.car.x - s0.car.x, s1.car.z - s0.car.z);
         trace.push([Date.now() - tD, s1.car.x, s1.car.z, s1.car.kmh, s1.fps, s1.hud?.loadingAhead ? 1 : 0, s1.world.ready, s1.world.pending]);
-        if (s1.car.kmh >= 25 && Math.hypot(s1.car.x - s0.car.x, s1.car.z - s0.car.z) >= 30) break;
+        maxKmh = Math.max(maxKmh, s1.car.kmh);
+        still = Math.abs(s1.car.kmh) < 0.5 && movedNow > 3 ? still + 1 : 0; // stopped at a wall or a dead end: that is the road, not a bug
+        if ((s1.car.kmh >= 25 && movedNow >= 30) || still >= 8) break;
         await sleep(400);
       }
       R.driveTrace = trace;
+      const secs = ((Date.now() - tD) / 1000).toFixed(0);
       await sleep(2500);
       await page.keyboard.up('KeyW');
       const s2 = await state(page);
       const moved = Math.hypot(s2.car.x - s0.car.x, s2.car.z - s0.car.z);
       const fpsAvg = trace.length ? Math.round(trace.reduce((a, t) => a + t[4], 0) / trace.length) : 0;
-      check('accelerates and moves under keyboard control', s1.car.kmh > 10 && moved > 5, `${s1.car.kmh} km/h, moved ${moved.toFixed(0)} m after ${((Date.now() - tD) / 1000 - 2.5).toFixed(0)} s at about ${fpsAvg} fps${s1.car.kmh > 10 && moved > 5 ? '' : ' trace ' + JSON.stringify(trace.filter((_, i) => i % 6 === 0).slice(0, 12))}`);
+      const driven = maxKmh > 10 && moved > 5;
+      check('accelerates and moves under keyboard control', driven, `top ${maxKmh} km/h, moved ${moved.toFixed(0)} m in ${secs} s (the page reported about ${fpsAvg} fps)${driven ? '' : ' trace ' + JSON.stringify(trace.filter((_, i) => i % 6 === 0).slice(0, 12))}`);
       await page.keyboard.down('Space'); await sleep(2500); await page.keyboard.up('Space');
       // Let the neighbourhood finish streaming, then look at it.
       const t3 = Date.now();
@@ -189,6 +195,7 @@ try {
       R.afterLoad = st;
       R.terrain = await page.evaluate(() => window.__cs.session.world.diagnose());
       console.log(`  [${place.id}] terrain`, JSON.stringify(R.terrain));
+      if (st.gpu) console.log(`  [${place.id}] scene weight: ${st.gpu.calls} draw calls, ${Math.round(st.gpu.tris / 1000)}k triangles, ${st.gpu.geometries} geometries, ${st.gpu.textures} textures, pixel ratio ${st.gpu.pixelRatio}`);
       check('neighbourhood streams in', st.world.ready >= 4 && st.world.failed === 0, `${st.world.ready}/${st.world.chunks} tiles ready, ${st.world.failed} failed, ${st.world.fetch.requests} requests, ${(st.world.fetch.bytes / 1e6).toFixed(1)} MB, avg build ${Math.round(st.world.avgBuildMs)} ms`);
       check('has real geometry', st.world.segs > 20 && (place.sparse || st.world.walls > 50), `${st.world.segs} road pieces, ${st.world.walls} walls, ${st.world.graphNodes} junction nodes`);
       await page.keyboard.press('KeyR'); await sleep(800);

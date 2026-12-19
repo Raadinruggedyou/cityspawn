@@ -24,7 +24,33 @@ export async function search(q: string, near?: { lat: number; lon: number }): Pr
   const r = await fetch(u, { signal: ctrl.signal });
   if (!r.ok) throw new Error(`search ${r.status}`);
   const j = await r.json();
-  return { seq: my, places: (j.features ?? []).map(toPlace) };
+  const feats: any[] = j.features ?? [];
+  let places: Place[] = feats.map(toPlace);
+  // A town searched by name often comes back as its administrative area, whose middle can lie on a mountain or in fields.
+  // When Photon also knows the settlement's own point, put that first so the pin lands in the town.
+  const top = feats[0]?.properties;
+  if (top?.osm_key === 'boundary' && Array.isArray(top.extent)) {
+    const own = await settlementOf(top, feats, u, ctrl.signal).catch((e) => { if (e?.name === 'AbortError') throw e; return null; });
+    if (own) { const first = toPlace(own); places = [first, ...places.filter((p) => p.id !== first.id)]; }
+  }
+  return { seq: my, places };
+}
+
+const SETTLEMENTS = new Set(['city', 'town', 'village', 'hamlet', 'suburb', 'quarter', 'neighbourhood', 'borough', 'municipality', 'island', 'islet', 'locality']);
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+async function settlementOf(top: any, feats: any[], u: URL, signal: AbortSignal): Promise<any | null> {
+  const [w, n, e, s] = top.extent as [number, number, number, number];
+  const m = 0.02; // a little slack around the area's box
+  const fits = (f: any) => {
+    const p = f.properties ?? {}, [lon, lat] = f.geometry?.coordinates ?? [];
+    return p.osm_key === 'place' && SETTLEMENTS.has(p.osm_value) && fold(p.name ?? '') === fold(top.name ?? '') && (p.countrycode ?? '') === (top.countrycode ?? '') && lon >= w - m && lon <= e + m && lat >= s - m && lat <= n + m;
+  };
+  const here = feats.find(fits);
+  if (here) return here;
+  const u2 = new URL(u); u2.searchParams.set('osm_tag', 'place'); u2.searchParams.set('limit', '5');
+  const r = await fetch(u2, { signal });
+  if (!r.ok) return null;
+  return ((await r.json()).features ?? []).find(fits) ?? null;
 }
 export function isLatest(s: number) { return s === seq; }
 
