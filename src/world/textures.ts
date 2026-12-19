@@ -34,11 +34,11 @@ export function roadTexture(lanes: number, oneway: boolean, center: 'yellow' | '
   return t;
 }
 
-export function plainTexture(kind: 'asphalt' | 'concrete' | 'grass' | 'sand' | 'water' | 'cobble', aniso: number) {
+export function plainTexture(kind: 'asphalt' | 'concrete' | 'grass' | 'sand' | 'water' | 'cobble' | 'ground', aniso: number) {
   const key = 'plain:' + kind;
   if (cache.has(key)) return cache.get(key)!;
   const c = canvas(128, 128), g = c.getContext('2d')!;
-  const base = { asphalt: '#5a5e65', concrete: '#a9a8a2', grass: '#55704a', sand: '#d8c79f', water: '#2c5a7a', cobble: '#7d746b' }[kind];
+  const base = { asphalt: '#5a5e65', concrete: '#a9a8a2', grass: '#55704a', sand: '#d8c79f', water: '#2c5a7a', cobble: '#7d746b', ground: '#ededed' }[kind]; // 'ground' is neutral: the mesh colours tint it
   g.fillStyle = base; g.fillRect(0, 0, 128, 128);
   const r = rng(kind.length * 977);
   for (let i = 0; i < 1500; i++) { const a = r() * 0.25; g.fillStyle = r() > 0.5 ? `rgba(255,255,255,${a * 0.4})` : `rgba(0,0,0,${a})`; g.fillRect(r() * 128, r() * 128, 2, 2); }

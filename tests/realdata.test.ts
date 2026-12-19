@@ -81,15 +81,38 @@ describe('terrain tiles', () => {
 
   it('heights are continuous across a terrain-tile border', async () => {
     const t = fake([]);
-    // Border between two z14 tiles: lon of the western edge of tile x.
-    const x = Math.floor(((7.42 + 180) / 360) * 16384) + 1, borderLon = (x / 16384) * 360 - 180;
+    // Border between two terrain tiles: lon of the western edge of tile x.
+    const n = 2 ** t.zoom, pxPerDeg = (n * 256) / 360;
+    const x = Math.floor(((7.42 + 180) / 360) * n) + 1, borderLon = (x / n) * 360 - 180;
     await t.ensureBox(lat - 0.001, borderLon - 0.002, lat + 0.001, borderLon + 0.002);
-    let prev = t.sample(lat, borderLon - 0.0004)!, maxStep = 0;
-    for (let d = -0.0004; d <= 0.0004; d += 0.00001) { const h = t.sample(lat, borderLon + d)!; maxStep = Math.max(maxStep, Math.abs(h - prev)); prev = h; }
-    // The slope is 1 unit per pixel and each step is 0.1165 px, so a seamless surface never steps more than that.
-    expect(maxStep).toBeLessThan(0.118);
-    const west = t.sample(lat, borderLon - 0.00002)!, east = t.sample(lat, borderLon + 0.00002)!;
-    expect(Math.abs(east - west - 0.466)).toBeLessThan(0.01);
+    const step = 0.00005;
+    let prev = t.sample(lat, borderLon - 0.002)!, maxStep = 0;
+    for (let d = -0.002 + step; d <= 0.002; d += step) { const h = t.sample(lat, borderLon + d)!; maxStep = Math.max(maxStep, Math.abs(h - prev)); prev = h; }
+    // The slope is 1 unit per pixel, and the smoothing keeps a steady slope exactly, so no step exceeds one sample spacing.
+    expect(maxStep).toBeLessThan(step * pxPerDeg * 1.01);
+    const west = t.sample(lat, borderLon - 0.0002)!, east = t.sample(lat, borderLon + 0.0002)!;
+    expect(Math.abs(east - west - 0.0004 * pxPerDeg)).toBeLessThan(0.01);
+  });
+
+  it('smooths away a spike the size of one pixel (a tower in radar data)', async () => {
+    const spike = new Terrain(8, (async () => ({ ok: true, status: 200, blob: async () => ({}) })) as any, async () => { const h = new Float32Array(65536).fill(20); h[128 * 256 + 128] = 120; return h; });
+    const n = 2 ** spike.zoom, tx = Math.floor(((7.42 + 180) / 360) * n), ty = Math.floor(((1 - Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) / 2) * n);
+    const lonAt = (px: number) => ((tx + px / 256) / n) * 360 - 180, latAt = (py: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * (ty + py / 256)) / n))) * 180) / Math.PI;
+    await spike.ensure(latAt(128.5), lonAt(128.5));
+    const peak = spike.sample(latAt(128.5), lonAt(128.5))!;
+    expect(peak).toBeGreaterThan(20);
+    expect(peak).toBeLessThan(70); // 100 m spike reduced by more than half
+    expect(spike.sample(latAt(128.5), lonAt(132.5))!).toBeCloseTo(20, 5); // and gone three pixels away
+  });
+
+  it('treats sea floor as sea level, except where land really lies below it', async () => {
+    const deep = (async () => new Float32Array(65536).fill(-25)) as any, ok = (async () => ({ ok: true, status: 200, blob: async () => ({}) })) as any;
+    const sf = new Terrain(8, ok, deep);
+    await sf.ensure(37.80, -122.40); // San Francisco Bay: sea floor in the data
+    expect(sf.sample(37.80, -122.40)).toBe(0);
+    const dead = new Terrain(8, ok, deep);
+    await dead.ensure(31.5, 35.48); // Dead Sea shore: genuinely below sea level
+    expect(dead.sample(31.5, 35.48)).toBeCloseTo(-25, 5);
   });
 
   it('a failing terrain server is retried once, then the tile falls back to flat instead of hanging', async () => {

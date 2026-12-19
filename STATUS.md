@@ -1,5 +1,5 @@
-# STATUS (2026-12-18)
+# STATUS (2026-12-19)
 
-- Last passing: typecheck, 30 unit, 14 server, build, 20 browser checks (synthetic track). Repo: github.com/Raadinruggedyou/cityspawn (main = source, gh-pages = build). Pages needs enabling in repo settings.
-- Blocker: the build container cannot reach Overpass, Photon or OpenFreeMap, so no real city has been driven yet. Stripe and Supabase keys are not set, so checkout is off.
-- Next action: run `npm install && npm run dev` on a machine with internet, search for a few real places (dense old town, US grid, motorway, mountain road, left-hand-traffic country), and fix whatever the live data shows. Then add Stripe test keys and do one test purchase.
+- Last passing: `npm run check` (typecheck, 76 unit, 14 server, build, 20 browser checks on the synthetic track), plus saved real tiles for 14 cities and an open-ocean case with every check passing (`FIXTURES=<dir> node tests/live.mjs all`). Live: https://raadinruggedyou.github.io/cityspawn/ (gh-pages). Real-network results for each push are in the `live-check` workflow runs.
+- Blockers: Stripe and Supabase keys are not set, so checkout is off (`PAID_SALES_ENABLED` stays false). Public Overpass mirrors fail, so the default source is OpenFreeMap vector tiles (free, no SLA). The build container cannot reach the map servers, so real-network checks run in GitHub Actions.
+- Next actions: read the `live-check` results for the latest push; make a town name such as Hallstatt land on its streets instead of the middle of its area; make the drive check wait for distance instead of wall time on slow software rendering; parse tiles in a Web Worker; add traffic signals (the tiles have none); lazy-load MapLibre.

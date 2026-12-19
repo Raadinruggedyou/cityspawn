@@ -27,7 +27,9 @@ export class World {
 
   constructor(public frame: Frame, public provider: TileProvider, public terrain: HeightSource & { ensure?(lat: number, lon: number): Promise<void>; ensureBox?(s: number, w: number, n: number, e: number): Promise<void> }, country: string, public quality: Quality, private ev: WorldEvents = {}) {
     this.region = regionFor(country);
-    this.heights = { at: (x, z) => { const ll = frame.toLatLon(x, z); return terrain.sample(ll.lat, ll.lon) ?? 0; } };
+    // Where terrain is not loaded (a building reaching past the loaded area), use the last known height rather than sea level.
+    let last = 0;
+    this.heights = { at: (x, z) => { const ll = frame.toLatLon(x, z); const v = terrain.sample(ll.lat, ll.lon); return v === null ? last : (last = v); } };
     this.index = new WorldIndex(this.heights);
     this.mats = new SharedMaterials(quality.aniso);
   }
@@ -118,7 +120,7 @@ export class World {
 
   private build(c: Chunk) {
     const t0 = performance.now();
-    const core = buildCore(c.data!, c.x, c.y, TILE_Z, this.frame, this.heights, { drivesLeft: this.region.drivesLeft, parked: this.quality.props });
+    const core = buildCore(c.data!, c.x, c.y, TILE_Z, this.frame, this.heights, { drivesLeft: this.region.drivesLeft, parked: this.quality.props, groundStep: this.quality.level >= 2 ? 6.5 : 9 });
     const nodePos = (id: number): [number, number, number] | null => {
       for (const ch of [c, ...this.chunks.values()]) { const n = ch.data?.nodes[id]; if (n) { const [x, z] = this.frame.toLocal(n[0], n[1]); return [x, this.heights.at(x, z), z]; } }
       return null;

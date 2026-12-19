@@ -1,7 +1,7 @@
 // Turns a ChunkCore + TileData into Three.js meshes. Geometry is built relative
 // to the chunk centre so float32 vertices stay precise anywhere on Earth.
 import * as THREE from 'three';
-import type { ChunkCore, Heights, Seg } from './core';
+import { sampleGround, rasterPolygon, type ChunkCore, type Heights, type Seg } from './core';
 import type { TileData, LL } from '../geo/osm';
 import type { Frame } from '../geo/proj';
 import type { RegionRules, ArchStyle } from '../geo/region';
@@ -28,6 +28,9 @@ const ROOF: Record<ArchStyle, string[]> = {
   mediterranean: ['#b5603e', '#c06d47', '#a9573a'], japan: ['#3d4148', '#585d66', '#2f3338'], gulf: ['#d7cdb8'], persian: ['#c4b293'], latam: ['#a65a3c', '#8f8f8f'], oceania: ['#6f7377', '#8a3f2e', '#4f5357'], generic: ['#6a6c70', '#7d5546'],
 };
 const GROUND: Record<ArchStyle, string> = { gulf: '#cdb994', persian: '#b8a586', mediterranean: '#9c9a74', latam: '#7a8a5a', oceania: '#7f8a5d', us: '#6d7f55', uk: '#5f7650', continental: '#677a55', french: '#6c7c58', japan: '#6e7864', generic: '#6f7b5a' };
+
+/** Land cover painted onto the ground: [order (later wins), colour]. */
+const COVER: Record<string, [number, string]> = { farmland: [1, '#b4ad7c'], grass: [2, '#84a068'], wood: [3, '#5d7c4b'], park: [4, '#7fa462'], sand: [5, '#d9cca8'], paved: [6, '#9a9892'], parking: [7, '#7c7c80'], pedestrian: [8, '#aba396'] };
 
 function mat(o: THREE.MeshStandardMaterialParameters, offset = 0) {
   const m = new THREE.MeshStandardMaterial(o);
@@ -97,44 +100,72 @@ export function buildChunk(core: ChunkCore, tile: TileData, frame: Frame, height
   const style = region.style;
   let triangles = 0;
 
-  // Ground draped over terrain.
+  // Ground: the same grid the physics drives on (core.ground), coloured by land cover.
+  const G = core.ground, GW = G.n + 1;
+  const gy = (x: number, z: number) => sampleGround(G, x, z);
   {
-    const b = core.bounds, N = q.level >= 2 ? 40 : 24;
-    const g = new THREE.PlaneGeometry(b.maxx - b.minx, b.maxz - b.minz, N, N);
-    g.rotateX(-Math.PI / 2);
-    const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) p.setY(i, heights.at(p.getX(i) + cx, p.getZ(i) + cz) - 0.18);
-    g.computeVertexNormals();
-    const uv = g.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (b.maxx - b.minx) / 8, uv.getY(i) * (b.maxz - b.minz) / 8);
-    // Dense city blocks sit on paving, not lawn.
-    add(g, (tile.cover ?? 0) > 0.16 ? sharedMats.urban : sharedMats.ground);
-  }
-
-  // Land cover and water areas, clipped to this tile.
-  const areaBufs: Record<string, GeoBuf> = {};
-  for (const a of tile.areas) {
-    let pts = a.ring.map(([la, lo]) => frame.toLocal(la, lo)) as [number, number][];
-    if (pts.length > 1 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts = pts.slice(0, -1);
-    pts = clipRect(pts, core.bounds.minx, core.bounds.minz, core.bounds.maxx, core.bounds.maxz);
-    if (pts.length < 3) continue;
-    const holes = a.holes.map((h) => h.map(([la, lo]) => { const [x, z] = frame.toLocal(la, lo); return new THREE.Vector2(x, z); }));
-    const contour = pts.map(([x, z]) => new THREE.Vector2(x, z));
-    let tris: number[][];
-    try { tris = THREE.ShapeUtils.triangulateShape(contour, holes.filter((h) => h.length >= 3)); } catch { continue; }
-    const all = [...contour, ...holes.flat()];
-    // The sea lies at sea level; lakes and rivers at the lowest ground along their edge.
-    const flatY = a.kind !== 'water' ? 0 : a.sea ? -0.05 : pts.reduce((m, [x, z]) => Math.min(m, heights.at(x, z)), Infinity) - 0.05;
-    const buf = (areaBufs[a.kind] ??= new GeoBuf());
-    for (const t of tris) {
-      const v = t.map((i) => { const p = all[i]; const [lx, lz] = L(p.x, p.y); return [lx, a.kind === 'water' ? flatY : heights.at(p.x, p.y) - 0.1, lz]; });
-      buf.tri([v[0], v[2], v[1]], [[v[0][0] / 6, v[0][2] / 6], [v[2][0] / 6, v[2][2] / 6], [v[1][0] / 6, v[1][2] / 6]], true);
+    const nv = GW * GW;
+    const pos = new Float32Array((nv + 4 * GW) * 3), col = new Float32Array((nv + 4 * GW) * 3), uv = new Float32Array((nv + 4 * GW) * 2);
+    // Dense city blocks sit on paving, open country on the region's own ground colour.
+    const base = new THREE.Color((tile.cover ?? 0) > 0.16 ? '#8f8d87' : GROUND[style]);
+    for (let i = 0; i < nv; i++) { col[i * 3] = base.r; col[i * 3 + 1] = base.g; col[i * 3 + 2] = base.b; }
+    const b = core.bounds, tint = new THREE.Color();
+    const covers = tile.areas.filter((a) => COVER[a.kind]).sort((p, q) => COVER[p.kind][0] - COVER[q.kind][0]);
+    for (const a of covers) {
+      const ring = a.ring.map(([la, lo]) => frame.toLocal(la, lo));
+      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+      for (const [x, z] of ring) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+      if (x1 < b.minx || x0 > b.maxx || z1 < b.minz || z0 > b.maxz) continue;
+      tint.set(COVER[a.kind][1]);
+      rasterPolygon(G, [ring, ...a.holes.map((h) => h.map(([la, lo]) => frame.toLocal(la, lo)))], (i) => { col[i * 3] = tint.r; col[i * 3 + 1] = tint.g; col[i * 3 + 2] = tint.b; });
     }
-  }
-  const areaMat: Record<string, THREE.Material> = { park: sharedMats.grass, grass: sharedMats.grass, wood: sharedMats.wood, water: sharedMats.water, sand: sharedMats.sand, parking: sharedMats.asphaltPlain, farmland: sharedMats.farm, pedestrian: sharedMats.paving, paved: sharedMats.paved };
-  for (const [k, b] of Object.entries(areaBufs)) if (!b.empty) add(b.geometry(), areaMat[k]);
+    tint.set('#5f6f6a'); // bed under water
+    for (let i = 0; i < nv; i++) if (G.water[i] === G.water[i]) { col[i * 3] = tint.r; col[i * 3 + 1] = tint.g; col[i * 3 + 2] = tint.b; }
+    for (let iz = 0; iz < GW; iz++) for (let ix = 0; ix < GW; ix++) {
+      const i = iz * GW + ix, x = G.x0 + ix * G.sx, z = G.z0 + iz * G.sz;
+      pos[i * 3] = x - cx; pos[i * 3 + 1] = G.h[i]; pos[i * 3 + 2] = z - cz;
+      uv[i * 2] = x / 8; uv[i * 2 + 1] = z / 8;
+    }
+    const top: number[] = [];
+    for (let iz = 0; iz < G.n; iz++) for (let ix = 0; ix < G.n; ix++) { const i = iz * GW + ix; top.push(i, i + GW, i + 1, i + 1, i + GW, i + GW + 1); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(top);
+    g.computeVertexNormals();
+    // A skirt around the tile hides hairline gaps where a neighbour levelled its edge to a road this tile cannot see.
+    const nor = g.attributes.normal as THREE.BufferAttribute, idx = top;
+    const edge = (k: number, e: number) => (e === 0 ? k : e === 1 ? G.n * GW + k : e === 2 ? k * GW : k * GW + G.n);
+    for (let e = 0; e < 4; e++) for (let k = 0; k < GW; k++) {
+      const t = edge(k, e), s = nv + e * GW + k;
+      pos[s * 3] = pos[t * 3]; pos[s * 3 + 1] = pos[t * 3 + 1] - 4; pos[s * 3 + 2] = pos[t * 3 + 2];
+      col[s * 3] = col[t * 3]; col[s * 3 + 1] = col[t * 3 + 1]; col[s * 3 + 2] = col[t * 3 + 2];
+      uv[s * 2] = uv[t * 2]; uv[s * 2 + 1] = uv[t * 2 + 1];
+      nor.setXYZ(s, nor.getX(t), nor.getY(t), nor.getZ(t));
+      if (k === G.n) continue;
+      const t1 = edge(k + 1, e), s1 = s + 1;
+      if (e === 0 || e === 3) idx.push(t, t1, s, t1, s1, s); else idx.push(t1, t, s, t1, s, s1);
+    }
+    g.setIndex(idx);
+    g.computeBoundingSphere();
+    add(g, sharedMats.terrain);
+    triangles += idx.length / 3;
 
-  // Rivers and streams as ribbons.
+    // Water: flat sheets over every grid cell that touches water. The bed and banks give the shoreline its shape.
+    const wb = new GeoBuf();
+    for (let iz = 0; iz < G.n; iz++) for (let ix = 0; ix < G.n; ix++) {
+      const i = iz * GW + ix;
+      let lv = Infinity;
+      for (const j of [i, i + 1, i + GW, i + GW + 1]) { const w = G.water[j]; if (w === w && w < lv) lv = w; }
+      if (lv === Infinity) continue;
+      const xa = G.x0 + ix * G.sx - cx, za = G.z0 + iz * G.sz - cz, xb = xa + G.sx, zb = za + G.sz;
+      wb.quad([xa, lv, za], [xa, lv, zb], [xb, lv, zb], [xb, lv, za], [[0, 0], [0, 1], [1, 1], [1, 0]]);
+    }
+    if (!wb.empty) add(wb.geometry(), sharedMats.water);
+  }
+
+  // Streams and small rivers as ribbons on the ground.
   {
     const b = new GeoBuf();
     for (const ln of tile.lines) {
@@ -144,7 +175,7 @@ export function buildChunk(core: ChunkCore, tile: TileData, frame: Frame, height
         const mx = (ax + bx) / 2, mz = (az + bz) / 2;
         if (mx < core.bounds.minx || mx >= core.bounds.maxx || mz < core.bounds.minz || mz >= core.bounds.maxz) continue;
         const len = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / len * ln.width / 2, nz = (bx - ax) / len * ln.width / 2;
-        const ya = heights.at(ax, az) - 0.08, yb = heights.at(bx, bz) - 0.08;
+        const ya = gy(ax, az) + 0.06, yb = gy(bx, bz) + 0.06;
         const [a1, a2] = [L(ax + nx, az + nz), L(ax - nx, az - nz)], [b1, b2] = [L(bx + nx, bz + nz), L(bx - nx, bz - nz)];
         b.quad([a1[0], ya, a1[1]], [a2[0], ya, a2[1]], [b2[0], yb, b2[1]], [b1[0], yb, b1[1]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
       }
@@ -226,7 +257,7 @@ export function buildChunk(core: ChunkCore, tile: TileData, frame: Frame, height
           rails.quad([a[0], ya, a[1]], [b[0], yb, b[1]], [b[0], yb + 1.0, b[1]], [a[0], ya + 1.0, a[1]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
           rails.quad([a[0], ya + 1.0, a[1]], [b[0], yb + 1.0, b[1]], [b[0], yb, b[1]], [a[0], ya, a[1]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
         }
-        const gnd = heights.at((s.ax + s.bx) / 2, (s.az + s.bz) / 2);
+        const gnd = gy((s.ax + s.bx) / 2, (s.az + s.bz) / 2);
         if ((s.ay + s.by) / 2 - gnd > 3 && r() < len / 22) {
           const [mx, mz] = L((s.ax + s.bx) / 2, (s.az + s.bz) / 2);
           const h = (s.ay + s.by) / 2 - 1.1 - gnd + 1;
@@ -362,7 +393,7 @@ export function buildChunk(core: ChunkCore, tile: TileData, frame: Frame, height
   for (const p of tile.points) {
     const [x, z] = frame.toLocal(p.lat, p.lon);
     if (!inside(x, z)) continue;
-    const y = heights.at(x, z), [lx, lz] = L(x, z);
+    const y = gy(x, z), [lx, lz] = L(x, z);
     if (p.kind === 'tree') treeM.push(new THREE.Matrix4().compose(new THREE.Vector3(lx, y, lz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6), new THREE.Vector3(1, 0.8 + r() * 0.5, 1)));
     else if (p.kind === 'lamp') lampM.push(new THREE.Matrix4().makeTranslation(lx, y, lz));
     else if (p.kind === 'signal' || p.kind === 'stop' || p.kind === 'give_way' || p.kind === 'crossing') {
@@ -400,7 +431,9 @@ export function buildChunk(core: ChunkCore, tile: TileData, frame: Frame, height
       const x = minx + ar() * (maxx - minx), z = minz + ar() * (maxz - minz);
       if (!inside(x, z) || !pip(x, z, pts)) continue;
       const [lx, lz] = L(x, z);
-      treeM.push(new THREE.Matrix4().compose(new THREE.Vector3(lx, heights.at(x, z), lz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ar() * 6), new THREE.Vector3(1, 0.7 + ar() * 0.7, 1)));
+      const wv = G.water[Math.min(G.n, Math.max(0, Math.round((z - G.z0) / G.sz))) * GW + Math.min(G.n, Math.max(0, Math.round((x - G.x0) / G.sx)))];
+      if (wv === wv) continue; // no trees in the water
+      treeM.push(new THREE.Matrix4().compose(new THREE.Vector3(lx, gy(x, z), lz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ar() * 6), new THREE.Vector3(1, 0.7 + ar() * 0.7, 1)));
     }
   }
   const hasLamps = tile.points.some((p) => p.kind === 'lamp');
@@ -413,8 +446,8 @@ export function buildChunk(core: ChunkCore, tile: TileData, frame: Frame, height
       const len = Math.hypot(s.bx - s.ax, s.bz - s.az); if (len < 0.1) continue;
       const dx = (s.bx - s.ax) / len, dz = (s.bz - s.az) / len;
       for (let t = (35 - (acc % 35)) % 35; t < len; t += 35) {
-        if (lamps) { const sg = Math.floor((acc + t) / 35) % 2 ? 1 : -1; const x = s.ax + dx * t + -dz * (s.hw + 1.6) * sg, z = s.az + dz * t + dx * (s.hw + 1.6) * sg; const [lx, lz] = L(x, z); lampM.push(new THREE.Matrix4().makeTranslation(lx, heights.at(x, z), lz)); }
-        if (style === 'japan' && r() < 0.6) { const x = s.ax + dx * t + dz * (s.hw + 0.8), z = s.az + dz * t - dx * (s.hw + 0.8); const [lx, lz] = L(x, z); poleM.push(new THREE.Matrix4().makeTranslation(lx, heights.at(x, z), lz)); }
+        if (lamps) { const sg = Math.floor((acc + t) / 35) % 2 ? 1 : -1; const x = s.ax + dx * t + -dz * (s.hw + 1.6) * sg, z = s.az + dz * t + dx * (s.hw + 1.6) * sg; const [lx, lz] = L(x, z); lampM.push(new THREE.Matrix4().makeTranslation(lx, gy(x, z), lz)); }
+        if (style === 'japan' && r() < 0.6) { const x = s.ax + dx * t + dz * (s.hw + 0.8), z = s.az + dz * t - dx * (s.hw + 0.8); const [lx, lz] = L(x, z); poleM.push(new THREE.Matrix4().makeTranslation(lx, gy(x, z), lz)); }
       }
       acc += len;
     }
@@ -465,7 +498,7 @@ export class SharedMaterials {
   private roadMats = new Map<string, THREE.Material>();
   private facades = new Map<string, THREE.MeshStandardMaterial>();
   wet = 0;
-  ground: THREE.MeshStandardMaterial; urban: THREE.MeshStandardMaterial; paved: THREE.MeshStandardMaterial; grass: THREE.MeshStandardMaterial; wood: THREE.MeshStandardMaterial; water: THREE.MeshStandardMaterial; sand: THREE.MeshStandardMaterial; farm: THREE.MeshStandardMaterial;
+  ground: THREE.MeshStandardMaterial; terrain: THREE.MeshStandardMaterial; grass: THREE.MeshStandardMaterial; wood: THREE.MeshStandardMaterial; water: THREE.MeshStandardMaterial; sand: THREE.MeshStandardMaterial; farm: THREE.MeshStandardMaterial;
   asphaltPlain: THREE.MeshStandardMaterial; junction: THREE.MeshStandardMaterial; paving: THREE.MeshStandardMaterial; track: THREE.MeshStandardMaterial;
   sidewalk: THREE.MeshStandardMaterial; kerb: THREE.MeshStandardMaterial; concrete: THREE.MeshStandardMaterial; rail: THREE.MeshStandardMaterial; tunnel: THREE.MeshStandardMaterial;
   roof: THREE.MeshStandardMaterial; paint: THREE.MeshStandardMaterial; trunk: THREE.MeshStandardMaterial; metal: THREE.MeshStandardMaterial; lampHead: THREE.MeshStandardMaterial; signalHead: THREE.MeshStandardMaterial; wood2: THREE.MeshStandardMaterial; parked: THREE.MeshStandardMaterial;
@@ -485,8 +518,7 @@ export class SharedMaterials {
   constructor(private aniso: number) {
     const t = (k: Parameters<typeof plainTexture>[0], rep = 1) => { const x = plainTexture(k, aniso); x.repeat.set(rep, rep); return x; };
     this.ground = mat({ color: '#ffffff', map: t('grass'), roughness: 1 });
-    this.urban = mat({ color: '#9f9d97', map: t('concrete'), roughness: 0.95 });
-    this.paved = mat({ color: '#a9a7a0', map: t('concrete'), roughness: 0.95 }, 1);
+    this.terrain = mat({ vertexColors: true, map: t('ground'), roughness: 1 });
     this.grass = mat({ color: '#9fb58c', map: t('grass'), roughness: 1 }, 1);
     this.wood = mat({ color: '#6f8f5c', map: t('grass'), roughness: 1 }, 1);
     this.farm = mat({ color: '#b9b07a', map: t('grass'), roughness: 1 }, 1);

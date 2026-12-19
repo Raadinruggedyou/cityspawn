@@ -55,14 +55,18 @@ export function findSpawn(index: WorldIndex, x: number, z: number, spec: Vehicle
     const mx = cx + rx * off, mz = cz + rz * off;
     // Car origin is the rear axle; centre the body on the point.
     const ox = mx - fx * (spec.wheelbase / 2), oz = mz - fz * (spec.wheelbase / 2);
-    const y = s.ay + (s.by - s.ay) * c.t;
+    // Road height under the body centre, and under the rear axle, which is the car's origin: on a steep street they differ by decimetres.
+    const yc = s.ay + (s.by - s.ay) * c.t;
+    const grade = (dir * (s.by - s.ay)) / len;
+    const y = yc - grade * (spec.wheelbase / 2);
     if (!footprintClear(index, ox, oz, y, yaw, spec)) continue;
     // All four wheels must be on this road's surface.
     let ok = true;
     for (const [u, v] of [[0, 0.8], [0, -0.8], [spec.wheelbase, 0.8], [spec.wheelbase, -0.8]]) {
       const px = ox + fx * u + rx * v, pz = oz + fz * u + rz * v;
-      const sf = index.surface(px, pz, y);
-      if (!sf.seg || Math.abs(sf.y - y) > 0.4) { ok = false; break; }
+      const want = yc + grade * (u - spec.wheelbase / 2);
+      const sf = index.surface(px, pz, want);
+      if (!sf.seg || Math.abs(sf.y - want) > 0.4) { ok = false; break; }
     }
     if (!ok) continue;
     return { x: ox, z: oz, y, yaw, seg: s, distance: c.d, canFlip: !road.oneway, street: road.name || road.ref || '', roadId: road.id };

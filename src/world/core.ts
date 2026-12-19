@@ -17,14 +17,59 @@ export interface GNode { id: number; x: number; z: number; y: number; out: GEdge
 export interface GEdge { owner: string; from: number; to: number; road: Road; len: number; forward: boolean; refs?: number }
 export interface Flag { kind: 'hairpin' | 'step'; x: number; z: number; roadId: number }
 
+/**
+ * The drawn ground of one tile: a regular grid of heights shared by the mesh and the physics.
+ * It follows the terrain, is levelled to the roads near them, and dips under water.
+ */
+export interface GroundGrid { n: number; x0: number; z0: number; sx: number; sz: number; h: Float32Array; /** Water level at vertices under water, NaN elsewhere. */ water: Float32Array }
+
 export interface ChunkCore {
   key: string; tile: { x: number; y: number }; segs: Seg[]; walls: Wall[]; edges: GEdge[]; flags: Flag[];
+  ground: GroundGrid;
   parked: { x: number; z: number; y: number; yaw: number; seed: number }[];
   buildings: { b: TileData['buildings'][number]; pts: [number, number][]; base: number; collide: boolean }[];
   cx: number; cz: number; bounds: { minx: number; minz: number; maxx: number; maxz: number };
 }
 
 const SUB = 10; // metres between height samples along roads
+const GROUND_DROP = 0.12; // the ground is drawn this far below the nominal surface, so roads sit on top of it
+const FLAT = 4.5, BLEND = 12; // beside a road the ground is level with it for FLAT metres, then eases into the terrain over BLEND
+export const SEA_LEVEL = -0.4; // drawn sea surface; the lowest land is at 0
+
+/** Height of the drawn ground at a point (clamped to the tile's edge outside it). */
+export function sampleGround(g: GroundGrid, x: number, z: number): number {
+  const fx = Math.max(0, Math.min(g.n - 1e-6, (x - g.x0) / g.sx)), fz = Math.max(0, Math.min(g.n - 1e-6, (z - g.z0) / g.sz));
+  const ix = Math.floor(fx), iz = Math.floor(fz), tx = fx - ix, tz = fz - iz, w = g.n + 1, i = iz * w + ix;
+  return (g.h[i] * (1 - tx) + g.h[i + 1] * tx) * (1 - tz) + (g.h[i + w] * (1 - tx) + g.h[i + w + 1] * tx) * tz;
+}
+
+/** Call fn for every grid vertex inside a polygon (outer ring plus holes, even-odd rule). */
+export function rasterPolygon(g: { n: number; x0: number; z0: number; sx: number; sz: number }, rings: [number, number][][], fn: (i: number) => void) {
+  const W = g.n + 1;
+  let zmin = Infinity, zmax = -Infinity;
+  for (const r of rings) for (const p of r) { if (p[1] < zmin) zmin = p[1]; if (p[1] > zmax) zmax = p[1]; }
+  const r0 = Math.max(0, Math.ceil((zmin - g.z0) / g.sz)), r1 = Math.min(g.n, Math.floor((zmax - g.z0) / g.sz));
+  if (r1 < r0) return;
+  const rows: number[][] = [];
+  for (let i = r0; i <= r1; i++) rows.push([]);
+  for (const ring of rings) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [x1, z1] = ring[j], [x2, z2] = ring[i];
+    if (z1 === z2) continue;
+    const lo = Math.min(z1, z2), hi = Math.max(z1, z2);
+    // A row is crossed when lo <= z < hi, so a vertex shared by two edges counts once.
+    const a = Math.max(r0, Math.ceil((lo - g.z0) / g.sz)), b = Math.min(r1, Math.ceil((hi - g.z0) / g.sz) - 1);
+    for (let r = a; r <= b; r++) { const z = g.z0 + r * g.sz; rows[r - r0].push(x1 + ((x2 - x1) * (z - z1)) / (z2 - z1)); }
+  }
+  for (let r = r0; r <= r1; r++) {
+    const xs = rows[r - r0];
+    if (xs.length < 2) continue;
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      const a = Math.max(0, Math.ceil((xs[k] - g.x0) / g.sx)), b = Math.min(g.n, Math.floor((xs[k + 1] - g.x0) / g.sx));
+      for (let ix = a; ix <= b; ix++) fn(r * W + ix);
+    }
+  }
+}
 
 function smooth(t: number) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
 
@@ -75,14 +120,19 @@ function pointInPoly(x: number, z: number, poly: [number, number][]) {
 }
 
 /** Build the physics/navigation core for one tile. Segments are owned by the tile holding their midpoint. */
-export function buildCore(tile: TileData, tx: number, ty: number, z: number, frame: Frame, heights: Heights, opts: { drivesLeft?: boolean; parked?: boolean } = {}): ChunkCore {
+export function buildCore(tile: TileData, tx: number, ty: number, z: number, frame: Frame, heights: Heights, opts: { drivesLeft?: boolean; parked?: boolean; groundStep?: number } = {}): ChunkCore {
   const tb = tileBounds(tx, ty, z);
   const [minx, maxz] = frame.toLocal(tb.s, tb.w);
   const [maxx, minz] = frame.toLocal(tb.n, tb.e);
   const inside = (x: number, zz: number) => x >= minx && x < maxx && zz >= minz && zz < maxz;
   const key = tile.key;
   const P = (id: number) => { const n = tile.nodes[id]; return n ? frame.toLocal(n[0], n[1]) : null; };
-  const core: ChunkCore = { key, tile: { x: tx, y: ty }, segs: [], walls: [], edges: [], flags: [], buildings: [], parked: [], cx: (minx + maxx) / 2, cz: (minz + maxz) / 2, bounds: { minx, minz, maxx, maxz } };
+  const gn = Math.max(4, Math.round((maxx - minx) / (opts.groundStep ?? 6.5)));
+  const ground: GroundGrid = { n: gn, x0: minx, z0: minz, sx: (maxx - minx) / gn, sz: (maxz - minz) / gn, h: new Float32Array((gn + 1) * (gn + 1)), water: new Float32Array((gn + 1) * (gn + 1)).fill(NaN) };
+  const core: ChunkCore = { key, tile: { x: tx, y: ty }, segs: [], walls: [], edges: [], flags: [], ground, buildings: [], parked: [], cx: (minx + maxx) / 2, cz: (minz + maxz) / 2, bounds: { minx, minz, maxx, maxz } };
+  // Ground-level road pieces in or just outside the tile; the ground is levelled to them (ax, az, ay, bx, bz, by, half width).
+  const carve: number[] = [];
+  const CARVE_M = FLAT + BLEND + 10;
 
   // A roundabout recognised from its shape runs anticlockwise where traffic keeps right, clockwise where it keeps left.
   for (const road of tile.roads) if (road.inferredRing) road.oneway = opts.drivesLeft ? -1 : 1;
@@ -112,10 +162,14 @@ export function buildCore(tile: TileData, tx: number, ty: number, z: number, fra
         if (road.drivable && !deck && mx > minx - NEAR && mx < maxx + NEAR && mz > minz - NEAR && mz < maxz + NEAR) nearRoad.push(mx, mz);
         // Each ~10 m piece belongs to the tile under its midpoint, so a long straight road
         // between two distant map nodes exists wherever the car is, not only near its middle.
-        if (!inside(mx, mz)) continue;
-        owned++;
+        const mine = inside(mx, mz);
+        const shapes = !deck && mx > minx - CARVE_M && mx < maxx + CARVE_M && mz > minz - CARVE_M && mz < maxz + CARVE_M;
+        if (!mine && !shapes) continue;
         const sy = deck ? prof(i, t0) : heights.at(sx, sz);
         const ey = deck ? prof(i, t1) : heights.at(ex, ez);
+        if (shapes) carve.push(sx, sz, sy, ex, ez, ey, road.width / 2);
+        if (!mine) continue;
+        owned++;
         core.segs.push({ owner: key, road, ax: sx, az: sz, ay: sy, bx: ex, bz: ez, by: ey, hw: road.width / 2, deck, nodeA: ids[i - 1], nodeB: ids[i] });
         // Railings on bridges and walls in tunnels keep both axles on the deck. Each piece
         // spans only its own deck height, so roads passing underneath stay open.
@@ -171,6 +225,89 @@ export function buildCore(tile: TileData, tx: number, ty: number, z: number, fra
     }
   }
 
+  // ── Ground: the terrain, levelled to nearby roads, dipping under water ──
+  {
+    const g = ground, W = g.n + 1, h = g.h;
+    for (let iz = 0; iz < W; iz++) for (let ix = 0; ix < W; ix++) h[iz * W + ix] = heights.at(g.x0 + ix * g.sx, g.z0 + iz * g.sz);
+    const natural = h.slice();
+    const REACH = FLAT + BLEND;
+    const minE = new Float32Array(W * W).fill(Infinity); // distance beyond the nearest road edge
+    if (carve.length) {
+      // Each road piece pulls the vertices around it towards its own height; the closer, the stronger.
+      const sumW = new Float64Array(W * W), sumWH = new Float64Array(W * W);
+      for (let c = 0; c < carve.length; c += 7) {
+        const ax = carve[c], az = carve[c + 1], ay = carve[c + 2], bx = carve[c + 3], bz = carve[c + 4], by = carve[c + 5], hw = carve[c + 6];
+        const r = hw + REACH;
+        const ix0 = Math.max(0, Math.ceil((Math.min(ax, bx) - r - g.x0) / g.sx)), ix1 = Math.min(g.n, Math.floor((Math.max(ax, bx) + r - g.x0) / g.sx));
+        const iz0 = Math.max(0, Math.ceil((Math.min(az, bz) - r - g.z0) / g.sz)), iz1 = Math.min(g.n, Math.floor((Math.max(az, bz) + r - g.z0) / g.sz));
+        const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+        for (let iz = iz0; iz <= iz1; iz++) {
+          const pz = g.z0 + iz * g.sz;
+          for (let ix = ix0; ix <= ix1; ix++) {
+            const px = g.x0 + ix * g.sx;
+            let t = ((px - ax) * dx + (pz - az) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+            const ex = px - ax - dx * t, ez = pz - az - dz * t;
+            const e = Math.sqrt(ex * ex + ez * ez) - hw;
+            if (e >= REACH) continue;
+            const ee = e < 0.3 ? 0.3 : e, w = 1 / (ee * ee * ee), i = iz * W + ix;
+            sumW[i] += w; sumWH[i] += w * (ay + (by - ay) * t);
+            if (e < minE[i]) minE[i] = e;
+          }
+        }
+      }
+      for (let i = 0; i < h.length; i++) {
+        if (minE[i] >= REACH) continue;
+        const rh = sumWH[i] / sumW[i], u = minE[i] <= FLAT ? 0 : (minE[i] - FLAT) / BLEND, ease = u * u * (3 - 2 * u);
+        h[i] = rh + (h[i] - rh) * ease;
+      }
+    }
+    for (let i = 0; i < h.length; i++) h[i] -= GROUND_DROP;
+
+    // Water: a flat level per water body. The bed dips below it, the bank rises just above it,
+    // and both pass through the level exactly at the mapped shoreline.
+    const reach = Math.max(g.sx, g.sz) * 1.6;
+    let shoreD: Float32Array | null = null, shoreL: Float32Array | null = null;
+    for (const a of tile.areas) {
+      if (a.kind !== 'water') continue;
+      const ring = a.ring.map(([la, lo]) => frame.toLocal(la, lo));
+      let bx0 = Infinity, bz0 = Infinity, bx1 = -Infinity, bz1 = -Infinity;
+      for (const [x, zz] of ring) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (zz < bz0) bz0 = zz; if (zz > bz1) bz1 = zz; }
+      if (bx1 < minx - reach || bx0 > maxx + reach || bz1 < minz - reach || bz0 > maxz + reach) continue;
+      const rings = [ring, ...a.holes.map((hl) => hl.map(([la, lo]) => frame.toLocal(la, lo)))];
+      const ins: number[] = [];
+      rasterPolygon(g, rings, (i) => ins.push(i));
+      if (!ins.length) continue; // narrower than the grid can show
+      let level = SEA_LEVEL;
+      if (!a.sea) {
+        // Elevation data is flat on open water, so the lowest terrain under the water is its level.
+        let m = Infinity;
+        for (const i of ins) if (natural[i] < m) m = natural[i];
+        level = m - 0.15;
+        level = level > -1.5 && level < 1 ? SEA_LEVEL : Math.floor(level * 4) / 4;
+      }
+      for (const i of ins) g.water[i] = g.water[i] === g.water[i] ? Math.min(g.water[i], level) : level;
+      if (!shoreD) { shoreD = new Float32Array(W * W).fill(Infinity); shoreL = new Float32Array(W * W); }
+      for (const r of rings) for (let k = 0, j = r.length - 1; k < r.length; j = k++) {
+        const ax = r[j][0], az = r[j][1], bx = r[k][0], bz = r[k][1];
+        if (Math.max(ax, bx) < minx - reach || Math.min(ax, bx) > maxx + reach || Math.max(az, bz) < minz - reach || Math.min(az, bz) > maxz + reach) continue;
+        const ix0 = Math.max(0, Math.ceil((Math.min(ax, bx) - reach - g.x0) / g.sx)), ix1 = Math.min(g.n, Math.floor((Math.max(ax, bx) + reach - g.x0) / g.sx));
+        const iz0 = Math.max(0, Math.ceil((Math.min(az, bz) - reach - g.z0) / g.sz)), iz1 = Math.min(g.n, Math.floor((Math.max(az, bz) + reach - g.z0) / g.sz));
+        const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+        for (let iz = iz0; iz <= iz1; iz++) for (let ix = ix0; ix <= ix1; ix++) {
+          const px = g.x0 + ix * g.sx, pz = g.z0 + iz * g.sz;
+          let t = ((px - ax) * dx + (pz - az) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const d = Math.hypot(px - ax - dx * t, pz - az - dz * t), i = iz * W + ix;
+          if (d < shoreD[i]) { shoreD[i] = d; shoreL![i] = level; }
+        }
+      }
+    }
+    if (shoreD) for (let i = 0; i < h.length; i++) {
+      const L = g.water[i];
+      if (L === L) h[i] = Math.min(h[i], L - Math.min(0.6, 0.12 * shoreD[i]));
+      else if (shoreD[i] < reach && minE[i] > FLAT) h[i] = Math.max(h[i], shoreL![i] + Math.min(0.35, 0.12 * shoreD[i]));
+    }
+  }
+
   for (const b of tile.buildings) {
     const pts = b.ring.map(([la, lo]) => frame.toLocal(la, lo));
     let cx = 0, cz = 0;
@@ -178,7 +315,7 @@ export function buildCore(tile: TileData, tx: number, ty: number, z: number, fra
     cx /= pts.length; cz /= pts.length;
     if (!inside(cx, cz)) continue;
     let base = Infinity;
-    for (const [x, zz] of pts) base = Math.min(base, heights.at(x, zz));
+    for (const [x, zz] of pts) base = Math.min(base, sampleGround(ground, x, zz));
     // No collider for overhangs, canopies, or footprints that a drivable road passes through.
     let collide = b.minHeight < 2.5 && b.kind !== 'roof' && b.kind !== 'carport';
     if (collide) {
@@ -275,14 +412,21 @@ export class WorldIndex {
     for (const w of core.walls) this.walls.insert(core.key, w, Math.min(w.ax, w.bx), Math.min(w.az, w.bz), Math.max(w.ax, w.bx), Math.max(w.az, w.bz));
     this.graph.add(core, nodePos);
   }
-  remove(key: string) { this.segs.removeOwner(key); this.walls.removeOwner(key); this.graph.remove(key); this.cores.delete(key); }
+  remove(key: string) { this.segs.removeOwner(key); this.walls.removeOwner(key); this.graph.remove(key); this.cores.delete(key); if (this.lastCore?.key === key) this.lastCore = null; }
+  private lastCore: ChunkCore | null = null;
+  coreAt(x: number, z: number): ChunkCore | null {
+    const l = this.lastCore;
+    if (l && x >= l.bounds.minx && x < l.bounds.maxx && z >= l.bounds.minz && z < l.bounds.maxz) return l;
+    for (const c of this.cores.values()) { const b = c.bounds; if (x >= b.minx && x < b.maxx && z >= b.minz && z < b.maxz) return (this.lastCore = c); }
+    return null;
+  }
   covers(x: number, z: number) {
     for (const c of this.cores.values()) { const b = c.bounds; if (x >= b.minx && x < b.maxx && z >= b.minz && z < b.maxz) return true; }
     return false;
   }
 
-  /** Height of the ground surface (not road decks) at a point. */
-  groundAt(x: number, z: number) { return this.heights.at(x, z) - 0.18; }
+  /** Height of the drawn ground (not road decks) at a point: the same surface the ground mesh shows. */
+  groundAt(x: number, z: number) { const c = this.coreAt(x, z); return c ? sampleGround(c.ground, x, z) : this.heights.at(x, z) - GROUND_DROP; }
 
   /** Road surface under a point. Picks the deck nearest the hint height so bridges and the road below stay separate. */
   surface(x: number, z: number, hint: number): { y: number; seg: Seg | null; onRoad: boolean } {
@@ -294,12 +438,14 @@ export class WorldIndex {
       const d = Math.hypot(x - px, z - pz);
       const sidewalk = s.road.sidewalk && !s.deck ? 2.2 : 0;
       if (d > s.hw + sidewalk + (s.deck ? 0.6 : 0.1)) continue;
-      const y = s.ay + (s.by - s.ay) * t + (d > s.hw + 0.1 ? 0.14 : 0);
+      const pavement = d > s.hw + 0.1;
+      const y = s.ay + (s.by - s.ay) * t + (pavement ? 0.14 : 0);
       if (y > hint + 0.9) continue; // can't step up onto a deck from below
-      const score = Math.abs(y - hint);
-      if (score < bd) { bd = score; best = s; by = y; walk = d > s.hw + 0.1; }
+      // A carriageway beats a pavement at about the same height: on a hairpin the kerb of the next leg must not capture the car.
+      const score = Math.abs(y - hint) + (pavement ? 0.4 : 0);
+      if (score < bd) { bd = score; best = s; by = y; walk = pavement; }
     }
-    const g = this.heights.at(x, z) - 0.12;
+    const g = this.groundAt(x, z);
     if (best && (best.deck || Math.abs(by - hint) <= Math.abs(g - hint) + 0.3)) return { y: by, seg: best, onRoad: !walk };
     return { y: g, seg: null, onRoad: false };
   }

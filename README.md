@@ -36,8 +36,8 @@ Guests can play without an account. The free 5 minutes per day are tracked local
 ## How the world is built
 
 - **Search:** Photon geocoder (komoot) in development. For production, set `VITE_GEOCODER` to a self-hosted Photon. Search also accepts coordinates in decimal or DMS form. Your location is only requested when you press "Near me".
-- **Roads and buildings:** Overpass API, fetched in z16 tiles (about 600 m). Results are kept in an IndexedDB cache for up to 30 days and at most 300 tiles. Requests run at most 2 at a time, with backoff and rotation across mirrors. In production, use `npm run server`. It provides a shared, deduplicated disk cache at `/api/tiles/z/x/y.json`, so each tile is fetched from Overpass once for all players.
-- **Elevation:** AWS Terrain Tiles (Terrarium).
+- **Roads and buildings:** OpenFreeMap vector tiles (OpenMapTiles schema, built from OpenStreetMap). One zoom-14 download is cut into sixteen game tiles of about 600 m, parsed in the browser and stitched across tile edges, so a city loads in a few seconds from a CDN with no server of ours. These tiles carry no lane counts, speed limits, traffic signals or trees, so the game infers lanes from the road class and does not draw signals. The older Overpass path is still there behind `?source=overpass` or `VITE_TILE_API` (with `npm run server` as the shared cache), but the public Overpass mirrors proved unreliable in testing and are no longer the default.
+- **Elevation:** AWS Terrain Tiles (Terrarium), read at zoom 11 with cubic smoothing, because the zoom-14 pixels are too noisy in cities (they measure rooftops and trees). Sea floor is clamped to sea level except in listed below-sea-level regions. The ground mesh is levelled to the roads and the physics drives on the same surface; water is drawn flat, with the bed dipping below it.
 - **Explore map:** MapLibre globe with OpenFreeMap styles.
 - **Road graph:** roads connect only where they share an OSM node. It handles oneway roads, roundabouts, private access, bridges and tunnels (each stays on its own level), and left- or right-hand traffic by country.
 - **Streaming:** tiles within 650 m plus a look-ahead are kept loaded, and tiles beyond 1150 m are unloaded. At most one chunk is built per frame. The car slows down safely before reaching a tile that hasn't loaded yet. A floating origin keeps precision stable over long drives.
@@ -55,7 +55,8 @@ Guests can play without an account. The free 5 minutes per day are tracked local
 
 ## Known limitations and blockers
 
-- **No real city has been tested yet.** The build container could not reach Overpass, Photon or OpenFreeMap (the proxy blocked them). The live data path has unit tests on OSM-format data, but it has not been run against a real place. Run it on your own machine to try real cities.
+- **Real cities were tested without a graphics card.** The build container cannot reach the map servers, so real places were checked two ways: the `live-check` GitHub workflow runs the real UI against the live servers on GitHub's machines (results are in the Actions tab), and `FIXTURES=<dir> node tests/live.mjs` replays real tiles saved by `scripts/fetch-fixtures.mjs`. Both use software rendering, so frame rates and phone behaviour are untested.
+- Searching a town by name can drop the pin at the middle of its administrative area, which may be off the roads (Hallstatt landed in the mountains). The game then says that no road was found nearby and does not guess.
 - Stripe and Supabase have not been connected, because no keys were available. Checkout stays disabled, and the app says so.
 - The admin page is at `/admin` on the server. It asks for `ADMIN_TOKEN` and shows revenue, purchases and tile-cache stats. Usage analytics (users, sessions, distance) are not implemented, because no analytics store is configured.
 - Frame rates were measured under software rendering only (about 10 fps). This is not a benchmark for a real device.
@@ -66,9 +67,9 @@ Guests can play without an account. The free 5 minutes per day are tracked local
 
 `npm run cost` prints an **estimate based on assumptions, not on measurements**, for 1k, 10k, 100k and 1M monthly users. Key points:
 
-- The shared tile cache plus a self-hosted Overpass and Photon keep the data cost per driving hour in cents.
+- Map tiles come from OpenFreeMap's public CDN: no request limit and commercial use allowed, but no uptime guarantee (a paid plan with an SLA is quoted by their team and is not in the numbers). The model assumes a self-hosted Photon for search ($80 a month), because Photon's public demo is meant for very occasional use.
 - Stripe fees take about 18% of a $1.99 Day Pass.
-- At about 1k users, fixed hosting costs (roughly $245 a month as assumed) can exceed revenue.
+- At about 1k users with few buyers, fixed costs (about $125 a month as assumed: search server, database, API server) can exceed revenue. At 1M users the model gives about $1,100 a month. The tile line is $0 only while the free CDN keeps working.
 - Keep `PAID_SALES_ENABLED=false` until real cache hit rates have been measured.
 
 ## Layout

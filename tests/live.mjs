@@ -181,7 +181,19 @@ try {
       check('has real geometry', st.world.segs > 20 && (place.sparse || st.world.walls > 50), `${st.world.segs} road pieces, ${st.world.walls} walls, ${st.world.graphNodes} junction nodes`);
       await page.keyboard.press('KeyR'); await sleep(800);
       const s3 = await state(page);
-      check('R recovers onto a road', s3.hud?.onRoad && Math.abs(s3.car.kmh) < 2, s3.hud?.street || 'unnamed road');
+      const recovered = !!s3.hud?.onRoad && Math.abs(s3.car.kmh) < 2;
+      let why = '';
+      if (!recovered) why = ' ' + await page.evaluate(() => {
+        const S = window.__cs.session, c = S.car.s, ix = S.world.index, r = (v) => +v.toFixed(2);
+        const sf = ix.surface(c.x, c.z, c.y), near = [];
+        for (const q of ix.segs.query(c.x - 8, c.z - 8, c.x + 8, c.z + 8)) {
+          const dx = q.bx - q.ax, dz = q.bz - q.az, L2 = dx * dx + dz * dz, t = Math.max(0, Math.min(1, ((c.x - q.ax) * dx + (c.z - q.az) * dz) / (L2 || 1)));
+          near.push({ n: q.road.name, hw: q.hw, d: r(Math.hypot(c.x - q.ax - dx * t, c.z - q.az - dz * t)), y: r(q.ay + (q.by - q.ay) * t), deck: !!q.deck, sw: !!q.road.sidewalk });
+        }
+        near.sort((a, b) => a.d - b.d);
+        return JSON.stringify({ car: { x: r(c.x), z: r(c.z), y: r(c.y), v: r(c.v) }, ground: r(ix.groundAt(c.x, c.z)), surface: { y: r(sf.y), on: sf.onRoad, seg: sf.seg ? sf.seg.road.name : null }, near: near.slice(0, 5) });
+      });
+      check('R recovers onto a road', recovered, `${s3.hud?.street || 'unnamed road'}${recovered ? '' : ` (onRoad=${s3.hud?.onRoad}, ${s3.car.kmh} km/h)${why}`}`);
       await page.screenshot({ path: `${out}/${place.id}-drive.jpg`, type: 'jpeg', quality: 55 });
       // Orbit camera gives a wider look at the generated neighbourhood.
       for (let i = 0; i < 3; i++) { await page.keyboard.press('KeyC'); await sleep(300); }
