@@ -1,0 +1,1248 @@
+{
+ "startedAt": "2026-12-19T05:14:19.301Z",
+ "probes": [],
+ "places": [
+  {
+   "id": "monaco",
+   "query": "Casino de Monte-Carlo",
+   "note": "",
+   "checks": {
+    "search returns a result": {
+     "pass": true,
+     "info": "Monte-Carlo Casino and Opera House Casino Square, Monaco City, Monaco, Monaco MC"
+    },
+    "pin resolves to a drivable road": {
+     "pass": true,
+     "info": "Ready to drive. in 1.4 s"
+    },
+    "country detected": {
+     "pass": true,
+     "info": "MC (expected MC)"
+    },
+    "driving side": {
+     "pass": true,
+     "info": "Right"
+    },
+    "car spawns on a road at rest": {
+     "pass": true,
+     "info": "Unnamed road, height 51.7 m"
+    },
+    "accelerates and moves under keyboard control": {
+     "pass": true,
+     "info": "top 63.4 km/h, moved 36 m in 35 s (the page reported about 1 fps)"
+    },
+    "neighbourhood streams in": {
+     "pass": true,
+     "info": "11/11 tiles ready, 0 failed, 4 requests, 0.7 MB, avg build 41 ms"
+    },
+    "has real geometry": {
+     "pass": true,
+     "info": "13098 road pieces, 15131 walls, 1952 junction nodes"
+    },
+    "R recovers onto a road": {
+     "pass": true,
+     "info": "Unnamed road"
+    },
+    "no script errors": {
+     "pass": true,
+     "info": ""
+    }
+   },
+   "timings": {
+    "searchMs": 1437,
+    "readyMs": 1383,
+    "spawnMs": 2805,
+    "neighbourhoodMs": 5
+   },
+   "net": {
+    "photon.komoot.io": {
+     "n": 1,
+     "fail": 0,
+     "status": {
+      "200": 1
+     },
+     "ms": 572.432,
+     "maxMs": 572
+    },
+    "tiles.openfreemap.org": {
+     "n": 63,
+     "fail": 10,
+     "status": {
+      "200": 63
+     },
+     "ms": 1111.288,
+     "maxMs": 72,
+     "errors": {
+      "net::ERR_ABORTED": 10
+     }
+    },
+    "s3.amazonaws.com": {
+     "n": 1,
+     "fail": 0,
+     "status": {
+      "200": 1
+     },
+     "ms": 273.419,
+     "maxMs": 273
+    }
+   },
+   "errors": [],
+   "firstResult": "Monte-Carlo Casino and Opera House Casino Square, Monaco City, Monaco, Monaco MC",
+   "verdict": "Ready to drive.",
+   "panel": "Street | — | Country | MC | Local time | ≈ 05:44 (solar) | Driving side | Right | Vehicle | Starter Coupe | Starting direction | North ↑ | Environment | Generated from OpenStreetMap · reconstructed scenery",
+   "atReady": {
+    "mode": "explore",
+    "fps": 3,
+    "gpu": {
+     "calls": 96,
+     "tris": 2164,
+     "geometries": 95,
+     "textures": 5,
+     "pixelRatio": 1
+    },
+    "status": "Ready to drive.",
+    "country": "MC",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "mediterranean",
+    "car": null,
+    "hud": null,
+    "world": {
+     "chunks": 11,
+     "ready": 8,
+     "failed": 0,
+     "pending": 0,
+     "walls": 13760,
+     "segs": 10392,
+     "graphNodes": 1536,
+     "fetch": {
+      "requests": 4,
+      "bytes": 655912,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 47.15000000001601
+    },
+    "spawn": {
+     "street": "",
+     "distance": 28,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 4,
+     "bytes": 655912,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 741.4000000000233,
+     "parseMs": 297.89999999990687,
+     "maxParseMs": 109.09999999997672,
+     "stitched": 6,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 46
+   },
+   "driveTrace": [
+    [
+     4,
+     -27.2,
+     6.1,
+     0,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     411,
+     -27.2,
+     6.1,
+     0,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     816,
+     -27.2,
+     6.1,
+     0,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     1221,
+     -27.2,
+     6,
+     1.4,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     1630,
+     -27.2,
+     6,
+     1.4,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     2037,
+     -27.2,
+     6,
+     2.8,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     2442,
+     -27.2,
+     6,
+     2.8,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     2846,
+     -27.2,
+     6,
+     2.8,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     3250,
+     -27.2,
+     5.9,
+     4.2,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     3655,
+     -27.2,
+     5.9,
+     4.2,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     4061,
+     -27.2,
+     5.8,
+     5.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     4467,
+     -27.2,
+     5.8,
+     5.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     4872,
+     -27.3,
+     5.7,
+     6.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     5276,
+     -27.3,
+     5.7,
+     6.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     5684,
+     -27.3,
+     5.5,
+     8.3,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     6088,
+     -27.3,
+     5.5,
+     8.3,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     6494,
+     -27.3,
+     5.3,
+     9.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     6898,
+     -27.3,
+     5.3,
+     9.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     7302,
+     -27.4,
+     5,
+     10.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     7707,
+     -27.4,
+     5,
+     10.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     8111,
+     -27.4,
+     4.8,
+     12.2,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     8515,
+     -27.4,
+     4.8,
+     12.2,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     8921,
+     -27.5,
+     4.5,
+     13.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     9325,
+     -27.5,
+     4.5,
+     13.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     9730,
+     -27.5,
+     4.2,
+     14.8,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     10133,
+     -27.5,
+     4.2,
+     14.8,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     10538,
+     -27.6,
+     3.8,
+     16.1,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     10941,
+     -27.6,
+     3.8,
+     16.1,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     11345,
+     -27.6,
+     3.4,
+     17.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     11749,
+     -27.6,
+     3.4,
+     17.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     12153,
+     -27.7,
+     3,
+     18.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     12557,
+     -27.7,
+     3,
+     18.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     12960,
+     -27.8,
+     2.6,
+     20.3,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     13363,
+     -27.8,
+     2.6,
+     20.3,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     13766,
+     -27.8,
+     2.1,
+     21.7,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     14170,
+     -27.8,
+     2.1,
+     21.7,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     14573,
+     -27.9,
+     1.6,
+     23.2,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     14976,
+     -27.9,
+     1.6,
+     23.2,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     15386,
+     -28,
+     1,
+     24.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     15791,
+     -28.1,
+     0.4,
+     26.1,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     16196,
+     -28.1,
+     0.4,
+     26.1,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     16605,
+     -28.2,
+     -0.2,
+     27.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     17011,
+     -28.2,
+     -0.2,
+     27.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     17415,
+     -28.3,
+     -0.8,
+     29.1,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     17818,
+     -28.3,
+     -0.8,
+     29.1,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     18224,
+     -28.4,
+     -1.5,
+     30.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     18628,
+     -28.4,
+     -1.5,
+     30.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     19034,
+     -28.5,
+     -2.2,
+     32.2,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     19440,
+     -28.5,
+     -2.2,
+     32.2,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     19850,
+     -28.6,
+     -3,
+     33.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     20254,
+     -28.6,
+     -3,
+     33.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     20659,
+     -28.8,
+     -3.8,
+     35.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     21063,
+     -28.8,
+     -3.8,
+     35.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     21471,
+     -28.9,
+     -4.6,
+     37.3,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     21876,
+     -28.9,
+     -4.6,
+     37.3,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     22279,
+     -29,
+     -5.5,
+     39.2,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     22683,
+     -29,
+     -5.5,
+     39.2,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     23086,
+     -29.2,
+     -6.4,
+     41.1,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     23490,
+     -29.2,
+     -6.4,
+     41.1,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     23894,
+     -29.3,
+     -7.4,
+     42.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     24298,
+     -29.3,
+     -7.4,
+     42.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     24703,
+     -29.5,
+     -8.4,
+     44.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     25107,
+     -29.5,
+     -8.4,
+     44.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     25514,
+     -29.7,
+     -9.4,
+     46.3,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     25921,
+     -29.7,
+     -9.4,
+     46.3,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     26324,
+     -29.8,
+     -10.5,
+     48,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     26728,
+     -29.8,
+     -10.5,
+     48,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     27134,
+     -30,
+     -11.6,
+     49.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     27540,
+     -30,
+     -11.6,
+     49.6,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     27944,
+     -30.2,
+     -12.7,
+     51.3,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     28351,
+     -30.2,
+     -12.7,
+     51.3,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     28757,
+     -30.4,
+     -13.9,
+     52.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     29163,
+     -30.4,
+     -13.9,
+     52.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     29568,
+     -30.6,
+     -15.2,
+     54.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     29974,
+     -30.6,
+     -15.2,
+     54.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     30380,
+     -30.8,
+     -16.4,
+     56,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     30783,
+     -30.8,
+     -16.4,
+     56,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     31188,
+     -31,
+     -17.7,
+     57.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     31593,
+     -31,
+     -17.7,
+     57.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     31999,
+     -31.2,
+     -19,
+     59,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     32402,
+     -31.2,
+     -19,
+     59,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     32806,
+     -31.4,
+     -20.4,
+     60.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     33211,
+     -31.4,
+     -20.4,
+     60.5,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     33615,
+     -31.7,
+     -21.8,
+     61.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     34019,
+     -31.7,
+     -21.8,
+     61.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     34422,
+     -31.9,
+     -23.2,
+     63.4,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     34825,
+     -31.9,
+     -23.2,
+     63.4,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     35229,
+     -32.1,
+     -24.7,
+     63.3,
+     1,
+     0,
+     11,
+     0
+    ]
+   ],
+   "afterLoad": {
+    "mode": "drive",
+    "fps": 1,
+    "gpu": {
+     "calls": 155,
+     "tris": 150706,
+     "geometries": 233,
+     "textures": 19,
+     "pixelRatio": 1
+    },
+    "status": "Ready to drive.",
+    "country": "MC",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "mediterranean",
+    "car": {
+     "x": -33.5,
+     "z": -33.5,
+     "y": 51.3,
+     "kmh": 61,
+     "airborne": false
+    },
+    "hud": {
+     "street": "Place du Casino",
+     "place": "Monte-Carlo Casino and Opera House, Casino Square, Monaco City, Monaco, Monaco",
+     "speed": 61.01854482636226,
+     "units": "kmh",
+     "gear": "3",
+     "rpm": 2610.709509755846,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": true
+    },
+    "world": {
+     "chunks": 11,
+     "ready": 11,
+     "failed": 0,
+     "pending": 0,
+     "walls": 15131,
+     "segs": 13098,
+     "graphNodes": 1952,
+     "fetch": {
+      "requests": 4,
+      "bytes": 655912,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 41.463636363650124
+    },
+    "spawn": {
+     "street": "",
+     "distance": 28,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 4,
+     "bytes": 655912,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 741.4000000000233,
+     "parseMs": 297.89999999990687,
+     "maxParseMs": 109.09999999997672,
+     "stitched": 6,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 48
+   },
+   "terrain": {
+    "pieces": 4535,
+    "slopePct": {
+     "p50": 6.2,
+     "p90": 21.2,
+     "p99": 33.4,
+     "max": 42.2
+    },
+    "buriedPct": 24.5,
+    "floatingPct": 9.7,
+    "heightRange": [
+     -5,
+     249
+    ],
+    "steps": 0
+   },
+   "final": {
+    "mode": "drive",
+    "fps": 1,
+    "gpu": {
+     "calls": 110,
+     "tris": 135467,
+     "geometries": 256,
+     "textures": 20,
+     "pixelRatio": 0.85
+    },
+    "status": "Ready to drive.",
+    "country": "MC",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "mediterranean",
+    "car": {
+     "x": -43.1,
+     "z": -15.1,
+     "y": 52.4,
+     "kmh": -0.4,
+     "airborne": false
+    },
+    "hud": {
+     "street": "Unnamed road",
+     "place": "Monte-Carlo Casino and Opera House, Casino Square, Monaco City, Monaco, Monaco",
+     "speed": 0.39182267920207337,
+     "units": "kmh",
+     "gear": "1",
+     "rpm": 850,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": true
+    },
+    "world": {
+     "chunks": 11,
+     "ready": 11,
+     "failed": 0,
+     "pending": 0,
+     "walls": 15131,
+     "segs": 13098,
+     "graphNodes": 1952,
+     "fetch": {
+      "requests": 4,
+      "bytes": 655912,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 41.463636363650124
+    },
+    "spawn": {
+     "street": "",
+     "distance": 28,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 4,
+     "bytes": 655912,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 741.4000000000233,
+     "parseMs": 297.89999999990687,
+     "maxParseMs": 109.09999999997672,
+     "stitched": 6,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 48
+   }
+  }
+ ]
+}
