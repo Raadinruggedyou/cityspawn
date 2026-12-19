@@ -1,0 +1,988 @@
+{
+ "startedAt": "2026-12-19T05:13:54.490Z",
+ "probes": [],
+ "places": [
+  {
+   "id": "rural",
+   "query": "46.26400, 102.77500",
+   "note": "rural Mongolia: sparse data",
+   "checks": {
+    "search returns a result": {
+     "pass": true,
+     "info": "46.26400, 102.77500 Coordinates"
+    },
+    "pin resolves to a drivable road": {
+     "pass": true,
+     "info": "Ready to drive. in 2.4 s"
+    },
+    "country detected": {
+     "pass": true,
+     "info": "MN (expected MN)"
+    },
+    "driving side": {
+     "pass": true,
+     "info": "Right"
+    },
+    "car spawns on a road at rest": {
+     "pass": true,
+     "info": "Unnamed road, height 1836.8 m"
+    },
+    "accelerates and moves under keyboard control": {
+     "pass": true,
+     "info": "top 62.2 km/h, moved 38 m in 25 s (the page reported about 2 fps)"
+    },
+    "neighbourhood streams in": {
+     "pass": true,
+     "info": "11/11 tiles ready, 0 failed, 1 requests, 0.0 MB, avg build 56 ms"
+    },
+    "has real geometry": {
+     "pass": true,
+     "info": "11307 road pieces, 4975 walls, 879 junction nodes"
+    },
+    "R recovers onto a road": {
+     "pass": true,
+     "info": "Unnamed road"
+    },
+    "no script errors": {
+     "pass": true,
+     "info": ""
+    }
+   },
+   "timings": {
+    "searchMs": 452,
+    "readyMs": 2401,
+    "spawnMs": 2112,
+    "neighbourhoodMs": 2
+   },
+   "net": {
+    "tiles.openfreemap.org": {
+     "n": 50,
+     "fail": 10,
+     "status": {
+      "200": 50
+     },
+     "ms": 1593.7740000000006,
+     "maxMs": 142,
+     "errors": {
+      "net::ERR_ABORTED": 10
+     }
+    },
+    "photon.komoot.io": {
+     "n": 1,
+     "fail": 0,
+     "status": {
+      "200": 1
+     },
+     "ms": 398.297,
+     "maxMs": 398
+    },
+    "s3.amazonaws.com": {
+     "n": 1,
+     "fail": 0,
+     "status": {
+      "200": 1
+     },
+     "ms": 77.89,
+     "maxMs": 78
+    }
+   },
+   "errors": [],
+   "firstResult": "46.26400, 102.77500 Coordinates",
+   "verdict": "Ready to drive.",
+   "panel": "Street | — | Country | MN | Local time | ≈ 12:05 (solar) | Driving side | Right | Vehicle | Starter Coupe | Starting direction | Northeast ↑ | Environment | Generated from OpenStreetMap · reconstructed scenery",
+   "atReady": {
+    "mode": "explore",
+    "fps": 3,
+    "gpu": {
+     "calls": 96,
+     "tris": 2164,
+     "geometries": 95,
+     "textures": 5,
+     "pixelRatio": 1
+    },
+    "status": "Ready to drive.",
+    "country": "MN",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "generic",
+    "car": null,
+    "hud": null,
+    "world": {
+     "chunks": 11,
+     "ready": 7,
+     "failed": 0,
+     "pending": 0,
+     "walls": 3307,
+     "segs": 7162,
+     "graphNodes": 589,
+     "fetch": {
+      "requests": 1,
+      "bytes": 30876,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 56.4857142857093
+    },
+    "spawn": {
+     "street": "",
+     "distance": 3,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 1,
+     "bytes": 30876,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 416.20000000001164,
+     "parseMs": 40.29999999998836,
+     "maxParseMs": 40.29999999998836,
+     "stitched": 1,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 24
+   },
+   "driveTrace": [
+    [
+     3,
+     -2.6,
+     -1.2,
+     -0.5,
+     3,
+     0,
+     11,
+     0
+    ],
+    [
+     408,
+     -2.6,
+     -1.2,
+     -0.5,
+     3,
+     0,
+     11,
+     0
+    ],
+    [
+     814,
+     -2.6,
+     -1.2,
+     0.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     1218,
+     -2.6,
+     -1.2,
+     0.9,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     1623,
+     -2.6,
+     -1.3,
+     2.2,
+     1,
+     0,
+     11,
+     0
+    ],
+    [
+     2028,
+     -2.5,
+     -1.3,
+     3.6,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     2432,
+     -2.5,
+     -1.3,
+     3.6,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     2839,
+     -2.5,
+     -1.4,
+     4.9,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     3244,
+     -2.4,
+     -1.4,
+     6.1,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     3649,
+     -2.4,
+     -1.4,
+     6.1,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     4061,
+     -2.2,
+     -1.5,
+     7.4,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     4465,
+     -2.1,
+     -1.6,
+     8.6,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     4873,
+     -1.9,
+     -1.8,
+     9.9,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     5276,
+     -1.9,
+     -1.8,
+     9.9,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     5684,
+     -1.7,
+     -1.9,
+     11.1,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     6089,
+     -1.5,
+     -2.1,
+     12.3,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     6497,
+     -1.3,
+     -2.2,
+     13.5,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     6910,
+     -1.3,
+     -2.2,
+     13.5,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     7314,
+     -1,
+     -2.4,
+     14.8,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     7721,
+     -0.7,
+     -2.7,
+     16,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     8124,
+     -0.7,
+     -2.7,
+     16,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     8530,
+     -0.4,
+     -2.9,
+     17.4,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     8934,
+     -0.1,
+     -3.1,
+     18.7,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     9343,
+     0.3,
+     -3.4,
+     20.1,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     9747,
+     0.3,
+     -3.4,
+     20.1,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     10151,
+     0.7,
+     -3.7,
+     21.5,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     10554,
+     1.1,
+     -4,
+     23,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     10959,
+     1.5,
+     -4.3,
+     24.3,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     11363,
+     1.5,
+     -4.3,
+     24.3,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     11768,
+     2,
+     -4.7,
+     25.7,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     12182,
+     2.5,
+     -5,
+     27.1,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     12589,
+     3,
+     -5.4,
+     28.6,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     12992,
+     3,
+     -5.4,
+     28.6,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     13396,
+     3.6,
+     -5.8,
+     30,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     13803,
+     4.1,
+     -6.2,
+     31.5,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     14208,
+     4.7,
+     -6.7,
+     33,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     14614,
+     4.7,
+     -6.7,
+     33,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     15022,
+     5.4,
+     -7.1,
+     34.5,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     15427,
+     6,
+     -7.6,
+     36,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     15832,
+     6.7,
+     -8.1,
+     37.6,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     16236,
+     6.7,
+     -8.1,
+     37.6,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     16641,
+     7.4,
+     -8.6,
+     39.2,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     17047,
+     8.2,
+     -9.2,
+     40.8,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     17454,
+     8.9,
+     -9.8,
+     42.6,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     17861,
+     8.9,
+     -9.8,
+     42.6,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     18265,
+     9.8,
+     -10.4,
+     44.2,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     18672,
+     10.6,
+     -11,
+     45.9,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     19079,
+     11.5,
+     -11.6,
+     47.5,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     19482,
+     11.5,
+     -11.6,
+     47.5,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     19886,
+     12.4,
+     -12.3,
+     49.1,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     20293,
+     13.3,
+     -13,
+     50.6,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     20699,
+     14.2,
+     -13.7,
+     52.1,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     21105,
+     14.2,
+     -13.7,
+     52.1,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     21516,
+     15.2,
+     -14.4,
+     53.6,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     21923,
+     16.2,
+     -15.1,
+     55.2,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     22327,
+     17.3,
+     -15.9,
+     56.7,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     22730,
+     17.3,
+     -15.9,
+     56.7,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     23135,
+     18.4,
+     -16.7,
+     58.1,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     23540,
+     19.5,
+     -17.5,
+     59.5,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     23950,
+     20.6,
+     -18.3,
+     60.8,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     24354,
+     20.6,
+     -18.3,
+     60.8,
+     2,
+     0,
+     11,
+     0
+    ],
+    [
+     24760,
+     21.7,
+     -19.2,
+     62.2,
+     2,
+     0,
+     11,
+     0
+    ]
+   ],
+   "afterLoad": {
+    "mode": "drive",
+    "fps": 2,
+    "gpu": {
+     "calls": 116,
+     "tris": 73755,
+     "geometries": 191,
+     "textures": 16,
+     "pixelRatio": 1
+    },
+    "status": "Ready to drive.",
+    "country": "MN",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "generic",
+    "car": {
+     "x": 32.3,
+     "z": -27,
+     "y": 1837.9,
+     "kmh": 58.7,
+     "airborne": false
+    },
+    "hud": {
+     "street": "Unnamed road",
+     "place": "46.26400, 102.77500, Coordinates",
+     "speed": 58.7098352343606,
+     "units": "kmh",
+     "gear": "3",
+     "rpm": 2496.886094483357,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": true
+    },
+    "world": {
+     "chunks": 11,
+     "ready": 11,
+     "failed": 0,
+     "pending": 0,
+     "walls": 4975,
+     "segs": 11307,
+     "graphNodes": 879,
+     "fetch": {
+      "requests": 1,
+      "bytes": 30876,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 56.31818181817917
+    },
+    "spawn": {
+     "street": "",
+     "distance": 3,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 1,
+     "bytes": 30876,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 416.20000000001164,
+     "parseMs": 40.29999999998836,
+     "maxParseMs": 40.29999999998836,
+     "stitched": 1,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 31
+   },
+   "terrain": {
+    "pieces": 3986,
+    "slopePct": {
+     "p50": 2.2,
+     "p90": 4.7,
+     "p99": 6.8,
+     "max": 19.6
+    },
+    "buriedPct": 0.8,
+    "floatingPct": 0,
+    "heightRange": [
+     1819,
+     1864
+    ],
+    "steps": 0
+   },
+   "final": {
+    "mode": "drive",
+    "fps": 3,
+    "gpu": {
+     "calls": 110,
+     "tris": 71250,
+     "geometries": 217,
+     "textures": 17,
+     "pixelRatio": 0.85
+    },
+    "status": "Ready to drive.",
+    "country": "MN",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "generic",
+    "car": {
+     "x": 24.2,
+     "z": -21,
+     "y": 1837.7,
+     "kmh": 0,
+     "airborne": false
+    },
+    "hud": {
+     "street": "Unnamed road",
+     "place": "46.26400, 102.77500, Coordinates",
+     "speed": 0,
+     "units": "kmh",
+     "gear": "1",
+     "rpm": 850,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": true
+    },
+    "world": {
+     "chunks": 11,
+     "ready": 11,
+     "failed": 0,
+     "pending": 0,
+     "walls": 4975,
+     "segs": 11307,
+     "graphNodes": 879,
+     "fetch": {
+      "requests": 1,
+      "bytes": 30876,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 56.31818181817917
+    },
+    "spawn": {
+     "street": "",
+     "distance": 3,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 1,
+     "bytes": 30876,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 416.20000000001164,
+     "parseMs": 40.29999999998836,
+     "maxParseMs": 40.29999999998836,
+     "stitched": 1,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 31
+   }
+  }
+ ]
+}
