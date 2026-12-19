@@ -14,6 +14,8 @@ const out = 'tests/live-results'; mkdirSync(out, { recursive: true });
 const FIX = process.env.FIXTURES;
 const FIX_CC = { washington: 'US', london: 'GB', tokyo: 'JP', monaco: 'MC', paris: 'FR', sydney: 'AU', cairo: 'EG', hallstatt: 'AT', saopaulo: 'BR', rural: 'MN', ocean: '', amsterdam: 'NL', sanfrancisco: 'US', newyork: 'US', tehran: 'IR' };
 const LEFT = new Set(['GB', 'JP', 'AU']);
+// THROTTLE=<n> slows the page's CPU n times and LATENCY=<ms> delays every saved tile, to imitate a slow machine on a slow network.
+const THROTTLE = +(process.env.THROTTLE ?? 0), LATENCY = +(process.env.LATENCY ?? 0);
 const fixIndex = FIX ? JSON.parse(readFileSync(`${FIX}/index.json`, 'utf8')) : null;
 const PLACES = (FIX ? Object.entries(fixIndex).map(([id, p]) => ({ id, q: `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`, cc: FIX_CC[id] ?? '', side: id === 'ocean' ? '' : LEFT.has(FIX_CC[id]) ? 'Left' : 'Right', set: 'rest', sparse: id === 'rural' || id === 'hallstatt', expectNone: id === 'ocean', note: 'saved tiles' })) : [
   { id: 'washington', q: 'Dupont Circle, Washington', cc: 'US', side: 'Right', set: 'quick' },
@@ -31,7 +33,8 @@ const PLACES = (FIX ? Object.entries(fixIndex).map(([id, p]) => ({ id, q: `${p.l
 const PROBE = !FIX && (SET === 'all' || SET === 'quick' || SET === 'probes');
 async function replay(ctx, place) {
   const tilejson = readFileSync(`${FIX}/tilejson.json`, 'utf8');
-  await ctx.route(/tiles\.openfreemap\.org/, (route) => {
+  await ctx.route(/tiles\.openfreemap\.org/, async (route) => {
+    if (LATENCY) await new Promise((r) => setTimeout(r, LATENCY * (0.5 + Math.random())));
     const u = new globalThis.URL(route.request().url());
     const cors = { 'access-control-allow-origin': '*' };
     if (u.pathname === '/planet') return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: tilejson });
@@ -107,6 +110,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     if (FIX) await replay(ctx, place);
     const page = await ctx.newPage();
+    if (THROTTLE > 1) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
     const { net, errors } = watch(page);
     R.net = net; R.errors = errors;
     const check = (name, pass, info = '') => { R.checks[name] = { pass: !!pass, info: String(info) }; console.log(`${pass ? '✓' : '✗'} [${place.id}] ${name}${info ? ' — ' + info : ''}`); };
@@ -159,15 +163,23 @@ try {
       if (s0.mode !== 'drive' || !s0.car) { await page.screenshot({ path: `${out}/${place.id}-stuck.jpg`, type: 'jpeg', quality: 55 }); continue; }
       await sleep(1500);
       await page.screenshot({ path: `${out}/${place.id}-start.jpg`, type: 'jpeg', quality: 55 });
-      // Drive forward.
+      // Drive forward. Software rendering can be slow, so wait for distance covered rather than wall time, and keep a trace of what happened.
       await page.keyboard.down('KeyW');
-      await page.waitForFunction(() => Math.abs(window.__cs.session.car.s.v) * 3.6 >= 25, null, { timeout: 15000 }).catch(() => {});
-      const s1 = await state(page);
+      const trace = [], tD = Date.now();
+      let s1 = s0;
+      while (Date.now() - tD < 45000) {
+        s1 = await state(page);
+        trace.push([Date.now() - tD, s1.car.x, s1.car.z, s1.car.kmh, s1.fps, s1.hud?.loadingAhead ? 1 : 0, s1.world.ready, s1.world.pending]);
+        if (s1.car.kmh >= 25 && Math.hypot(s1.car.x - s0.car.x, s1.car.z - s0.car.z) >= 30) break;
+        await sleep(400);
+      }
+      R.driveTrace = trace;
       await sleep(2500);
       await page.keyboard.up('KeyW');
       const s2 = await state(page);
       const moved = Math.hypot(s2.car.x - s0.car.x, s2.car.z - s0.car.z);
-      check('accelerates and moves under keyboard control', s1.car.kmh > 10 && moved > 5, `${s1.car.kmh} km/h, moved ${moved.toFixed(0)} m`);
+      const fpsAvg = trace.length ? Math.round(trace.reduce((a, t) => a + t[4], 0) / trace.length) : 0;
+      check('accelerates and moves under keyboard control', s1.car.kmh > 10 && moved > 5, `${s1.car.kmh} km/h, moved ${moved.toFixed(0)} m after ${((Date.now() - tD) / 1000 - 2.5).toFixed(0)} s at about ${fpsAvg} fps${s1.car.kmh > 10 && moved > 5 ? '' : ' trace ' + JSON.stringify(trace.filter((_, i) => i % 6 === 0).slice(0, 12))}`);
       await page.keyboard.down('Space'); await sleep(2500); await page.keyboard.up('Space');
       // Let the neighbourhood finish streaming, then look at it.
       const t3 = Date.now();
