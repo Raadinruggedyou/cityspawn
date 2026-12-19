@@ -1,0 +1,313 @@
+{
+ "startedAt": "2026-12-19T05:13:51.232Z",
+ "probes": [
+  {
+   "name": "https://overpass-api.de/api/interpreter",
+   "ms": 30001,
+   "error": "AbortError: signal is aborted without reason"
+  },
+  {
+   "name": "https://overpass.private.coffee/api/interpreter",
+   "ms": 19837,
+   "status": 200,
+   "bytes": 765206,
+   "elements": 6202
+  },
+  {
+   "name": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+   "ms": 8533,
+   "status": 200,
+   "bytes": 771436,
+   "elements": 6251
+  },
+  {
+   "name": "https://overpass.openstreetmap.fr/api/interpreter",
+   "ms": 1100,
+   "status": 200,
+   "bytes": 771444,
+   "elements": 6251
+  },
+  {
+   "name": "https://overpass.osm.jp/api/interpreter",
+   "ms": 1040,
+   "error": "TypeError: Failed to fetch"
+  },
+  {
+   "name": "photon search",
+   "ms": 421,
+   "status": 200,
+   "first": "Amsterdam"
+  },
+  {
+   "name": "photon \"Hallstatt\"",
+   "ms": 128,
+   "status": 200,
+   "features": [
+    {
+     "n": "Hallstatt",
+     "k": "boundary:administrative",
+     "t": "city",
+     "o": "R546245",
+     "c": "AT",
+     "at": [
+      13.5989,
+      47.5348
+     ],
+     "ext": [
+      13.5515726,
+      47.5937321,
+      13.6721157,
+      47.4749967
+     ]
+    },
+    {
+     "n": "Hallstatt Drive",
+     "k": "highway:residential",
+     "t": "street",
+     "o": "W1095846243",
+     "c": "US",
+     "at": [
+      -97.6233,
+      30.3865
+     ],
+     "ext": [
+      -97.6238969,
+      30.3874115,
+      -97.6227167,
+      30.3855622
+     ]
+    },
+    {
+     "n": "Hallstatt",
+     "k": "place:village",
+     "t": "district",
+     "o": "N17328664",
+     "c": "AT",
+     "at": [
+      13.6487,
+      47.5622
+     ]
+    },
+    {
+     "n": "Hallstattweg",
+     "k": "highway:residential",
+     "t": "street",
+     "o": "W116104900",
+     "c": "DE",
+     "at": [
+      8.8294,
+      48.2571
+     ],
+     "ext": [
+      8.829164,
+      48.2573968,
+      8.8296068,
+      48.2568968
+     ]
+    },
+    {
+     "n": "Hallstattweg",
+     "k": "highway:residential",
+     "t": "street",
+     "o": "W83147773",
+     "c": "DE",
+     "at": [
+      6.6729,
+      50.6646
+     ],
+     "ext": [
+      6.6718943,
+      50.6651801,
+      6.6740408,
+      50.6642922
+     ]
+    },
+    {
+     "n": "Hallstattweg",
+     "k": "highway:living_street",
+     "t": "street",
+     "o": "W31766762",
+     "c": "DE",
+     "at": [
+      6.2672,
+      50.9706
+     ],
+     "ext": [
+      6.2661889,
+      50.9712025,
+      6.2675965,
+      50.9704036
+     ]
+    },
+    {
+     "n": "Hallstattweg",
+     "k": "highway:service",
+     "t": "street",
+     "o": "W27859570",
+     "c": "AT",
+     "at": [
+      16.0937,
+      48.5657
+     ],
+     "ext": [
+      16.0933266,
+      48.5657246,
+      16.0939314,
+      48.565635
+     ]
+    }
+   ]
+  },
+  {
+   "name": "photon \"Hallstatt\" place only",
+   "ms": 110,
+   "status": 200,
+   "features": [
+    {
+     "n": "Hallstatt",
+     "k": "place:village",
+     "t": "district",
+     "o": "N17328664",
+     "c": "AT",
+     "at": [
+      13.6487,
+      47.5622
+     ]
+    },
+    {
+     "n": "Hallstattsiedlung",
+     "k": "place:locality",
+     "t": "locality",
+     "o": "N601636891",
+     "c": "DE",
+     "at": [
+      7.7212,
+      50.3968
+     ]
+    },
+    {
+     "n": "Halmstad",
+     "k": "place:city",
+     "t": "city",
+     "o": "N1594669682",
+     "c": "SE",
+     "at": [
+      12.8575,
+      56.674
+     ]
+    },
+    {
+     "n": "Hattstatt",
+     "k": "place:village",
+     "t": "city",
+     "o": "R79414",
+     "c": "FR",
+     "at": [
+      7.3001,
+      48.0109
+     ],
+     "ext": [
+      7.2180007,
+      48.0312372,
+      7.3231109,
+      48.0013924
+     ]
+    },
+    {
+     "n": "Halbshtadt",
+     "k": "place:village",
+     "t": "city",
+     "o": "W637737474",
+     "c": "RU",
+     "at": [
+      78.9866,
+      53.2266
+     ],
+     "ext": [
+      78.9693412,
+      53.2374631,
+      79.0051758,
+      53.2169422
+     ]
+    },
+    {
+     "n": "Hallstadt",
+     "k": "place:town",
+     "t": "city",
+     "o": "R544953",
+     "c": "DE",
+     "at": [
+      10.8755,
+      49.9288
+     ],
+     "ext": [
+      10.8308292,
+      49.9496357,
+      10.9127615,
+      49.9118999
+     ]
+    },
+    {
+     "n": "Meziměstí",
+     "k": "place:town",
+     "t": "city",
+     "o": "R440693",
+     "c": "CZ",
+     "at": [
+      16.2395,
+      50.6257
+     ],
+     "ext": [
+      16.2155043,
+      50.6716609,
+      16.3049744,
+      50.5998989
+     ]
+    }
+   ]
+  },
+  {
+   "name": "photon reverse",
+   "ms": 108,
+   "status": 200,
+   "cc": "NL"
+  },
+  {
+   "name": "terrain tile",
+   "ms": 106,
+   "status": 200,
+   "bytes": 55135
+  },
+  {
+   "name": "openfreemap style",
+   "ms": 101,
+   "status": 200,
+   "bytes": 43311
+  },
+  {
+   "name": "openfreemap tilejson",
+   "ms": 16,
+   "status": 200,
+   "first": "https://tiles.openfreemap.org/planet/20261214_190122_pt/{z}/{x}/{y}.pbf"
+  },
+  {
+   "name": "openfreemap tile 14/8414/5384",
+   "ms": 56,
+   "status": 200,
+   "bytes": 916329
+  },
+  {
+   "name": "openfreemap tile 14/8187/5448",
+   "ms": 36,
+   "status": 200,
+   "bytes": 442276
+  },
+  {
+   "name": "openfreemap tile 14/14552/6451",
+   "ms": 49,
+   "status": 200,
+   "bytes": 762311
+  }
+ ],
+ "places": []
+}
