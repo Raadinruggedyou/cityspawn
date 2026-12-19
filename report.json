@@ -1,0 +1,1038 @@
+{
+ "startedAt": "2026-12-19T05:13:49.467Z",
+ "probes": [],
+ "places": [
+  {
+   "id": "cairo",
+   "query": "30.04440, 31.23570",
+   "note": "Tahrir Square, by coordinates",
+   "checks": {
+    "search returns a result": {
+     "pass": true,
+     "info": "30.04440, 31.23570 Coordinates"
+    },
+    "pin resolves to a drivable road": {
+     "pass": true,
+     "info": "Ready to drive. in 1.6 s"
+    },
+    "country detected": {
+     "pass": true,
+     "info": "EG (expected EG)"
+    },
+    "driving side": {
+     "pass": true,
+     "info": "Right"
+    },
+    "car spawns on a road at rest": {
+     "pass": true,
+     "info": "El Tahrir Square, height 19.1 m"
+    },
+    "accelerates and moves under keyboard control": {
+     "pass": true,
+     "info": "top 62.9 km/h, moved 38 m in 29 s (the page reported about 2 fps)"
+    },
+    "neighbourhood streams in": {
+     "pass": true,
+     "info": "9/9 tiles ready, 0 failed, 1 requests, 0.3 MB, avg build 54 ms"
+    },
+    "has real geometry": {
+     "pass": true,
+     "info": "24005 road pieces, 13786 walls, 2017 junction nodes"
+    },
+    "R recovers onto a road": {
+     "pass": true,
+     "info": "El Tahrir Square"
+    },
+    "no script errors": {
+     "pass": true,
+     "info": ""
+    }
+   },
+   "timings": {
+    "searchMs": 430,
+    "readyMs": 1593,
+    "spawnMs": 2275,
+    "neighbourhoodMs": 4
+   },
+   "net": {
+    "tiles.openfreemap.org": {
+     "n": 62,
+     "fail": 12,
+     "status": {
+      "200": 62
+     },
+     "ms": 1216.9,
+     "maxMs": 118,
+     "errors": {
+      "net::ERR_ABORTED": 12
+     }
+    },
+    "s3.amazonaws.com": {
+     "n": 1,
+     "fail": 0,
+     "status": {
+      "200": 1
+     },
+     "ms": 192.765,
+     "maxMs": 193
+    },
+    "photon.komoot.io": {
+     "n": 1,
+     "fail": 0,
+     "status": {
+      "200": 1
+     },
+     "ms": 517.998,
+     "maxMs": 518
+    }
+   },
+   "errors": [],
+   "firstResult": "30.04440, 31.23570 Coordinates",
+   "verdict": "Ready to drive.",
+   "panel": "Street | El Tahrir Square | Country | EG | Local time | ≈ 07:18 (solar) | Driving side | Right | Vehicle | Starter Coupe | Starting direction | Southeast ↑ | Environment | Generated from OpenStreetMap · reconstructed scenery",
+   "atReady": {
+    "mode": "explore",
+    "fps": 9,
+    "gpu": {
+     "calls": 96,
+     "tris": 2164,
+     "geometries": 95,
+     "textures": 5,
+     "pixelRatio": 1
+    },
+    "status": "Ready to drive.",
+    "country": "EG",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "persian",
+    "car": null,
+    "hud": null,
+    "world": {
+     "chunks": 8,
+     "ready": 7,
+     "failed": 0,
+     "pending": 0,
+     "walls": 10967,
+     "segs": 18546,
+     "graphNodes": 1556,
+     "fetch": {
+      "requests": 1,
+      "bytes": 264402,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 51.32857142857132
+    },
+    "spawn": {
+     "street": "El Tahrir Square",
+     "distance": 39,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 1,
+     "bytes": 264402,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 34.20000000000073,
+     "parseMs": 65.70000000000073,
+     "maxParseMs": 65.70000000000073,
+     "stitched": 3,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 54
+   },
+   "driveTrace": [
+    [
+     2,
+     -31.1,
+     22.8,
+     0,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     410,
+     -31.1,
+     22.8,
+     0,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     814,
+     -31.1,
+     22.8,
+     1.4,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     1219,
+     -31.1,
+     22.8,
+     1.4,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     1627,
+     -31,
+     22.9,
+     2.9,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     2032,
+     -31,
+     22.9,
+     2.9,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     2435,
+     -31,
+     22.9,
+     4.3,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     2839,
+     -30.9,
+     23,
+     5.7,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     3242,
+     -30.9,
+     23,
+     5.7,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     3645,
+     -30.8,
+     23.1,
+     7,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     4050,
+     -30.8,
+     23.1,
+     7,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     4453,
+     -30.7,
+     23.3,
+     8.4,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     4857,
+     -30.6,
+     23.4,
+     9.7,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     5262,
+     -30.6,
+     23.4,
+     9.7,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     5666,
+     -30.4,
+     23.6,
+     11,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     6068,
+     -30.4,
+     23.6,
+     11,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     6474,
+     -30.3,
+     23.8,
+     12.3,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     6877,
+     -30.3,
+     23.8,
+     12.3,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     7282,
+     -30.1,
+     24.1,
+     13.7,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     7685,
+     -29.9,
+     24.3,
+     15,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     8089,
+     -29.9,
+     24.3,
+     15,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     8494,
+     -29.6,
+     24.6,
+     16.4,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     8898,
+     -29.6,
+     24.6,
+     16.4,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     9301,
+     -29.4,
+     24.9,
+     17.7,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     9705,
+     -29.1,
+     25.3,
+     19.1,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     10110,
+     -29.1,
+     25.3,
+     19.1,
+     1,
+     0,
+     8,
+     0
+    ],
+    [
+     10514,
+     -28.8,
+     25.6,
+     20.5,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     10918,
+     -28.8,
+     25.6,
+     20.5,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     11327,
+     -28.5,
+     26,
+     22,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     11730,
+     -28.2,
+     26.4,
+     23.4,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     12134,
+     -27.9,
+     26.9,
+     24.8,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     12540,
+     -27.9,
+     26.9,
+     24.8,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     12945,
+     -27.5,
+     27.3,
+     26.2,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     13350,
+     -27.1,
+     27.8,
+     27.6,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     13755,
+     -27.1,
+     27.8,
+     27.6,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     14159,
+     -26.7,
+     28.3,
+     29,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     14563,
+     -26.3,
+     28.9,
+     30.5,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     14972,
+     -26.3,
+     28.9,
+     30.5,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     15382,
+     -25.8,
+     29.4,
+     32.1,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     15789,
+     -25.4,
+     30,
+     33.7,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     16192,
+     -25.4,
+     30,
+     33.7,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     16597,
+     -24.9,
+     30.7,
+     35.3,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     17001,
+     -24.4,
+     31.3,
+     36.9,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     17406,
+     -24.4,
+     31.3,
+     36.9,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     17811,
+     -23.8,
+     32,
+     38.4,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     18216,
+     -23.2,
+     32.7,
+     40,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     18620,
+     -23.2,
+     32.7,
+     40,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     19023,
+     -22.7,
+     33.5,
+     41.6,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     19428,
+     -22.1,
+     34.2,
+     43.3,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     19831,
+     -22.1,
+     34.2,
+     43.3,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     20238,
+     -21.4,
+     35,
+     45,
+     2,
+     0,
+     8,
+     0
+    ],
+    [
+     20643,
+     -20.8,
+     35.9,
+     46.7,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     21049,
+     -20.8,
+     35.9,
+     46.7,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     21457,
+     -20.1,
+     36.7,
+     48.3,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     21861,
+     -19.4,
+     37.6,
+     49.8,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     22267,
+     -19.4,
+     37.6,
+     49.8,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     22675,
+     -18.7,
+     38.5,
+     51.3,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     23080,
+     -17.9,
+     39.5,
+     52.8,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     23485,
+     -17.9,
+     39.5,
+     52.8,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     23891,
+     -17.1,
+     40.5,
+     54.3,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     24298,
+     -17.1,
+     40.5,
+     54.3,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     24700,
+     -16.3,
+     41.5,
+     55.7,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     25103,
+     -16.3,
+     41.5,
+     55.7,
+     2,
+     0,
+     9,
+     0
+    ],
+    [
+     25509,
+     -15.5,
+     42.5,
+     57.2,
+     1,
+     0,
+     9,
+     0
+    ],
+    [
+     27699,
+     -14.7,
+     43.5,
+     58.6,
+     1,
+     0,
+     9,
+     0
+    ],
+    [
+     28105,
+     -12.8,
+     45.9,
+     61.7,
+     1,
+     0,
+     9,
+     0
+    ],
+    [
+     28509,
+     -11.9,
+     47.1,
+     62.9,
+     1,
+     0,
+     9,
+     0
+    ]
+   ],
+   "afterLoad": {
+    "mode": "drive",
+    "fps": 2,
+    "gpu": {
+     "calls": 138,
+     "tris": 140368,
+     "geometries": 206,
+     "textures": 18,
+     "pixelRatio": 0.85
+    },
+    "status": "Ready to drive.",
+    "country": "EG",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "persian",
+    "car": {
+     "x": -2.1,
+     "z": 59.4,
+     "y": 21.1,
+     "kmh": 54.8,
+     "airborne": false
+    },
+    "hud": {
+     "street": "Off road",
+     "place": "30.04440, 31.23570, Coordinates",
+     "speed": 54.82877076410197,
+     "units": "kmh",
+     "gear": "3",
+     "rpm": 2333.582080720143,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": false
+    },
+    "world": {
+     "chunks": 9,
+     "ready": 9,
+     "failed": 0,
+     "pending": 0,
+     "walls": 13786,
+     "segs": 24005,
+     "graphNodes": 2017,
+     "fetch": {
+      "requests": 1,
+      "bytes": 264402,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 53.511111111110544
+    },
+    "spawn": {
+     "street": "El Tahrir Square",
+     "distance": 39,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 1,
+     "bytes": 264402,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 34.20000000000073,
+     "parseMs": 65.70000000000073,
+     "maxParseMs": 65.70000000000073,
+     "stitched": 3,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 49
+   },
+   "terrain": {
+    "pieces": 7616,
+    "slopePct": {
+     "p50": 2.5,
+     "p90": 7.5,
+     "p99": 15.2,
+     "max": 26.4
+    },
+    "buriedPct": 6.1,
+    "floatingPct": 0.4,
+    "heightRange": [
+     16,
+     48
+    ],
+    "steps": 0
+   },
+   "final": {
+    "mode": "drive",
+    "fps": 3,
+    "gpu": {
+     "calls": 140,
+     "tris": 126149,
+     "geometries": 254,
+     "textures": 20,
+     "pixelRatio": 0.85
+    },
+    "status": "Ready to drive.",
+    "country": "EG",
+    "units": "kmh",
+    "drivesLeft": false,
+    "style": "persian",
+    "car": {
+     "x": -17.1,
+     "z": 35.7,
+     "y": 20,
+     "kmh": 0,
+     "airborne": false
+    },
+    "hud": {
+     "street": "El Tahrir Square",
+     "place": "30.04440, 31.23570, Coordinates",
+     "speed": 0,
+     "units": "kmh",
+     "gear": "1",
+     "rpm": 850,
+     "redline": 6800,
+     "lights": false,
+     "loadingAhead": false,
+     "failedAhead": false,
+     "destination": null,
+     "destDistance": null,
+     "offRoute": false,
+     "onRoad": true
+    },
+    "world": {
+     "chunks": 9,
+     "ready": 9,
+     "failed": 0,
+     "pending": 0,
+     "walls": 13786,
+     "segs": 24005,
+     "graphNodes": 2017,
+     "fetch": {
+      "requests": 1,
+      "bytes": 264402,
+      "cacheHits": 0,
+      "failures": 0
+     },
+     "avgBuildMs": 53.511111111110544
+    },
+    "spawn": {
+     "street": "El Tahrir Square",
+     "distance": 39,
+     "canFlip": false
+    },
+    "mirrors": [
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     },
+     {
+      "ok": 0,
+      "fails": 0,
+      "lastMs": 0,
+      "lastError": ""
+     }
+    ],
+    "vector": {
+     "tiles": 1,
+     "bytes": 264402,
+     "empty": 0,
+     "failures": 0,
+     "fetchMs": 34.20000000000073,
+     "parseMs": 65.70000000000073,
+     "maxParseMs": 65.70000000000073,
+     "stitched": 3,
+     "version": "20261214_190122_pt"
+    },
+    "heapMB": 48
+   }
+  }
+ ]
+}
